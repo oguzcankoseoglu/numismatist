@@ -7,6 +7,8 @@ The [original capstone checklist](https://github.com/oguzcankoseoglu/numismatist
 - [x] Measure and review trays in English or German without sending photos to a server.
 - [x] Count euro coins and notes, calculate variance and the next-shift float, print a slip and export CSV.
 - [x] Keep demo and real trays separate and guard against adding the same photo twice.
+- [x] Capture a single frame on demand and stop the camera on capture, cancellation or tab exit.
+- [x] Check whether the counted denominations can make the requested float and show a split by denomination.
 
 ## Working locally
 

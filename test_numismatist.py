@@ -170,10 +170,11 @@ class AppTests(unittest.TestCase):
         headers = self.client.get("/").headers
         self.assertEqual(headers["X-Frame-Options"], "DENY")
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+        self.assertIn("microphone=()", headers["Permissions-Policy"])
         self.assertEqual(headers["Cache-Control"], "no-store")
 
     def test_shared_web_assets_and_static_privacy(self):
-        for file in ("bench.css", "bench.js", "cash.mjs", "money.mjs", "camera.mjs"):
+        for file in ("bench.css", "bench.js", "cash.mjs", "money.mjs", "camera.mjs", "viewfinder.mjs"):
             res = self.client.get("/static/" + file)
             self.addCleanup(res.close)
             self.assertEqual(res.status_code, 200)

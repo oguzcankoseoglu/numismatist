@@ -18,7 +18,9 @@ test('German or English decimal separator and exact integer cent accounting', ()
   assert.equal(reconcile(tray, '120.00', '').difference, 385);
   assert.equal(reconcile(tray, '', '').difference, null);
   assert.equal(reconcile(tray, '', '').removable, null);
-  assert.match(toCSV(count, false), /difference,,,-15\r\n/);
+  assert.match(toCSV(count, false), /difference,,,-15,,\r\n/);
+  assert.match(toCSV(count, false), /banknote,2000,1,2000,1,0\r\n/);
+  assert.match(toCSV(count, false), /banknote,5000,2,10000,0,2\r\n/);
   assert.match(toCSV(count, true), /includes_demo,,1,/);
 });
 
@@ -103,4 +105,63 @@ test('all eight euro sizes and unmatched objects are accounted for separately', 
   );
   assert.equal(result.unknown_count, 1);
   assert.equal(result.estimated_cents, 388);
+});
+
+test('a till needs actual pieces to make the float, even if the total covers it', () => {
+  const change = reconcile({ 5000: '1' }, '50', '20');
+  assert.equal(change.split.status, 'change');
+  assert.match(toCSV(change, false), /exact_split,,0,/);
+  const drawer = reconcile({ 500: 1, 200: 3 }, '11', '5');
+  assert.equal(drawer.split.status, 'exact');
+  assert.equal(drawer.split.pieces.find((p) => p.unit === 200).remove, 3);
+  assert.equal(drawer.split.pieces.find((p) => p.unit === 500).keep, 1);
+  assert.equal(reconcile({ 1: 1, 50000: 99999 }, '', '50000').split.status, 'manual');
+  assert.equal(reconcile({ 1: 1, 50000: 99999 }, '', '').split, null);
+  for (const keep of ['0', '5', '11']) {
+    const count = reconcile({ 500: 1, 200: 3 }, '11', keep);
+    assert.ok(
+      toCSV(count, false)
+        .trimEnd()
+        .split('\r\n')
+        .every((row) => row.split(',').length === 6),
+    );
+  }
+});
+
+test('the split uses only counted pieces and agrees with exhaustive small drawers', () => {
+  let checked = 0;
+  for (let seed = 1; seed < 36; seed++) {
+    let code = seed * 79;
+    const amounts = {};
+    const possible = new Set([0]);
+    for (const unit of [1, 2, 5, 10, 20, 50]) {
+      amounts[unit] = code % 3;
+      code = Math.floor(code / 3);
+      for (let piece = 0; piece < amounts[unit]; piece++) {
+        for (const sum of Array.from(possible)) possible.add(sum + unit);
+      }
+    }
+    const total = Math.max(...possible);
+    for (let n = 0; n <= total; n++) {
+      const result = reconcile(amounts, '', (n / 100).toFixed(2));
+      assert.equal(result.split.status, possible.has(n) ? 'exact' : 'change');
+      if (possible.has(n)) {
+        const { pieces } = result.split;
+        assert.equal(
+          pieces.reduce((s, p) => s + p.keep * p.unit, 0),
+          n,
+        );
+        assert.equal(
+          pieces.reduce((s, p) => s + p.remove * p.unit, 0),
+          total - n,
+        );
+        for (const p of pieces) {
+          assert.ok(p.keep >= 0 && p.remove >= 0);
+          assert.equal(p.keep + p.remove, amounts[p.unit] || 0);
+        }
+      }
+      checked++;
+    }
+  }
+  assert.ok(checked > 2000);
 });

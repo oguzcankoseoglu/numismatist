@@ -1,6 +1,7 @@
-import { tr, translate, money as value, german } from './language.mjs';
-import { setTray, dirtyCount } from './cash.mjs';
-import { scanPhoto } from './camera.mjs';
+import { tr, translate, money as value, german } from './language.mjs?v=97f9f804421c';
+import { setTray, dirtyCount, pendingTray } from './cash.mjs?v=97f9f804421c';
+import { scanPhoto } from './camera.mjs?v=97f9f804421c';
+import { enableCamera } from './viewfinder.mjs?v=97f9f804421c';
 const inBrowser = document.documentElement.dataset.mode === 'browser';
 const byId = (id) => document.getElementById(id);
 const form = byId('scan');
@@ -442,19 +443,10 @@ form.onsubmit = (event) => {
   scan(false);
 };
 byId('demo').onclick = () => scan(true);
-// Ask the device for a rear-camera still only after an explicit button press.
-// The regular file picker remains available when the camera is absent.
-byId('capture').onclick = () => {
-  const input = form.elements.image;
-  input.setAttribute('capture', 'environment');
-  try {
-    input.click();
-  } finally {
-    input.removeAttribute('capture');
-  }
-};
+enableCamera(form.elements.image, byId('status'));
 form.elements.image.onchange = () => {
   const current = form.elements.image.files[0];
+  if (current) pendingTray();
   byId('source-name').textContent = current?.name || translate('or drop a JPEG or PNG');
   byId('calibrate').hidden = true;
   byId('status').textContent = current

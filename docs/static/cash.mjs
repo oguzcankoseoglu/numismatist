@@ -1,5 +1,5 @@
-import { coins, notes, units, quantity, parseEuro, addTray, reconcile, toCSV } from './money.mjs';
-import { tr, money } from './language.mjs';
+import { coins, notes, units, quantity, parseEuro, addTray, reconcile, toCSV } from './money.mjs?v=97f9f804421c';
+import { tr, money } from './language.mjs?v=97f9f804421c';
 
 const $ = (id) => document.getElementById(id);
 const dialog = $('cash');
@@ -50,9 +50,49 @@ function warn(text = '') {
 function setInvalid(el, invalid) {
   el.setAttribute('aria-invalid', String(invalid));
 }
+function showSplit(split) {
+  $('handover').hidden = !split;
+  const note = $('split-message');
+  const list = $('split-list');
+  list.replaceChildren();
+  if (!split) return;
+  note.className = split.status === 'exact' ? '' : 'variance';
+  if (split.status === 'change') {
+    note.textContent = tr(
+      'The counted pieces cannot make this float exactly. Get change or adjust the float.',
+      'Dieser Betrag lässt sich mit den gezählten Münzen und Scheinen nicht genau bilden. Geld wechseln oder Wechselgeld anpassen.',
+    );
+    return;
+  }
+  if (split.status === 'manual') {
+    note.textContent = tr(
+      'Large cash count. Check the split by hand.',
+      'Hoher Bargeldbestand. Aufteilung von Hand prüfen.',
+    );
+    return;
+  }
+  note.textContent = tr('Suggested handover', 'Vorschlag für die Übergabe');
+  for (const [key, label] of [
+    ['keep', tr('Next shift', 'Wechselgeld')],
+    ['remove', tr('Set aside', 'Entnahme')],
+  ]) {
+    const row = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = label;
+    row.append(heading);
+    for (const entry of [...split.pieces].sort((a, b) => b.unit - a.unit)) {
+      if (!entry[key]) continue;
+      const item = document.createElement('span');
+      item.textContent = entry[key] + ' × ' + money(entry.unit);
+      row.append(item);
+    }
+    if (row.childElementCount > 1) list.append(row);
+  }
+}
 function update(event) {
   if (event?.target) $('cash-message').textContent = '';
   totals = null;
+  showSplit(null);
   let invalid = false;
   for (const [unit, el] of counts) {
     try {
@@ -125,7 +165,11 @@ function update(event) {
     $('difference').className = difference ? 'variance' : 'balanced';
   }
   if (removable !== null)
-    $('removable').textContent = tr('Set aside ', 'Entnahme ') + money(removable);
+    $('removable').textContent =
+      (totals.split.status === 'exact'
+        ? tr('Set aside ', 'Entnahme ')
+        : tr('Remainder ', 'Restbetrag ')) + money(removable);
+  if (totals.total) showSplit(totals.split);
   warn();
 }
 
@@ -209,6 +253,15 @@ export function setTray(data, isDemo, id) {
   $('tray-review').open = !demo;
   renderTray();
   update();
+}
+export function pendingTray() {
+  scan = null;
+  included = false;
+  renderTray();
+  $('cash-message').textContent = tr(
+    'Scan your new photo before adding coins.',
+    'Neues Foto vor dem Übernehmen der Münzen prüfen.',
+  );
 }
 $('start-cash').onclick = () => {
   dialog.showModal();

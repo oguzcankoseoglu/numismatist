@@ -1,36 +1,41 @@
 # Numismatist
 
-[**Count cash in your browser**](https://oguzcankoseoglu.github.io/numismatist/?v=3d84b945a807&lang=en) · [**Kassensturz auf Deutsch**](https://oguzcankoseoglu.github.io/numismatist/?v=3d84b945a807&lang=de)
+[**Count cash in your browser**](https://oguzcankoseoglu.github.io/numismatist/?v=97f9f804421c&lang=en) · [**Kassensturz auf Deutsch**](https://oguzcankoseoglu.github.io/numismatist/?v=97f9f804421c&lang=de)
 
 At the end of a market day, a café shift or a club event, spread the loose change on a tray. Numismatist measures the coins in a photo. Check the estimates, add the banknotes and compare the total with the till. Everything on the public page runs in your browser.
 
-[![Six coins on a numbered tray. The sample estimate is €3.85.](preview.webp)](https://oguzcankoseoglu.github.io/numismatist/?v=3d84b945a807)
+[![Six coins on a numbered tray. The sample estimate is €3.85.](preview.webp)](https://oguzcankoseoglu.github.io/numismatist/?v=97f9f804421c)
 
 ## Try a cash count
 
 1. Open **Count cash → Review demo coins**. Check the six values and choose **Add reviewed tray**. The coin subtotal is €3.85.
 2. Enter two €50 notes and one €20 note. The total is €123.85. Enter `124,00` as the expected amount. The till is **€0.15 short**.
-3. Keep €20 for the next shift. You can set aside €103.85. Use **Print** for the handover or **Export count CSV** for a spreadsheet. Clear the example before counting real cash.
+3. Keep €20 for the next shift. The suggested handover leaves the €20 note in the till and sets aside €103.85. Use **Print** for the handover or **Export count CSV** for a spreadsheet. Clear the example before counting real cash.
 
 ![German closing sheet with six sample coins, three banknotes and a €20 change float.](cash-count.webp)
 
 ### Mit echtem Bargeld
 
-Münzen mit Abstand auf eine einfarbige Fläche legen und direkt von oben fotografieren. **Foto wählen → Foto prüfen** zählt runde Objekte. Für die Schätzung eine bekannte Münze auswählen, ihren Wert unter **Maßstab mit Münze** angeben und das Foto erneut prüfen.
+Münzen mit Abstand auf eine einfarbige Fläche legen. **Kamera → Foto aufnehmen** öffnet die Vorschau und nimmt ein Bild auf. Alternativ ein vorhandenes Bild mit **Foto wählen** öffnen. **Foto prüfen** zählt runde Objekte. Für die Schätzung eine bekannte Münze auswählen, ihren Wert unter **Maßstab mit Münze** angeben und das Foto erneut prüfen.
 
 Unter **Kasse zählen** jede Zuordnung kontrollieren und falsche Treffer auslassen. Mit **Münzen übernehmen** die geprüften Stückzahlen zur Zählung hinzufügen. Für weitere Fotos **Zum Foto** wählen. Fehlende Münzen und Banknoten von Hand ergänzen. Der **Sollbestand** ist der erwartete Gesamtbetrag inklusive Wechselgeld. Die **Entnahme** entspricht dem gezählten Betrag abzüglich des Wechselgelds für die nächste Schicht.
+
+Der **Vorschlag für die Übergabe** zeigt, welche Münzen und Scheine in der Kasse bleiben und welche entnommen werden können. Lässt sich der Betrag mit den gezählten Münzen und Scheinen nicht genau bilden, muss Geld gewechselt oder das Wechselgeld angepasst werden.
 
 ### What gets counted
 
 - Each tray starts as a proposal. Correct or exclude uncertain matches. Unmatched pieces require a decision. Add missed coins and banknotes by hand. You can also use the entire sheet manually.
 - The same photo cannot be added twice to a count on the public site. Resizing, re-encoding or taking another picture creates a different file. Move counted coins aside before the next photograph.
 - Amounts use integer euro cents. A positive difference means more cash than expected. Both `12.50` and `12,50` are accepted. Omit thousands separators.
-- Closing or reloading the tab clears the count. The CSV contains denomination counts, amounts in cents and a flag for demo data. It contains no photo, filename or free-text fields.
+- The handover uses the pieces you actually counted. If you have only a €50 note and want a €20 float, the app asks you to get change. For unusually large amounts it may ask you to split the cash by hand.
+- Closing or reloading the tab clears the count. The CSV shows amounts in cents and quantities by denomination. The last two columns give quantities to keep and set aside. The `exact_split` flag is 1 for an exact match, 0 if you need change and blank when no split was calculated. The `includes_demo` flag marks example data. The file contains no photo, filename or free-text fields.
 - This is a counting aid. Confirm the cash by hand. It cannot authenticate money, assess collectible value, verify a payment or submit bank transactions.
 
 ## Camera and privacy
 
-Open a JPEG or PNG from your device or use **Camera** on a phone that supports camera capture. Keep photos under 8 MiB and 16 megapixels. The public page never sends a photo or the cash totals to a server. It draws a bounded preview and measures connected regions in a worker. For the duplicate check, only the file fingerprint is retained for the current count.
+Choose **Camera** to open a live preview on a phone or laptop. Allow video when your browser asks. The app requests the rear camera when available and never requests audio. **Take photo** captures one JPEG and stops the stream. Closing the preview or hiding the tab also stops it. Choose **Scan photo** when ready. Live preview needs HTTPS or localhost. Phones without a live preview can use the native camera picker.
+
+You can always choose **Open photo** for a JPEG or PNG under 8 MiB and up to 16 megapixels. The public page never sends a photo or the cash totals to a server. It draws a bounded preview and measures connected regions in a worker. For the duplicate check, only the file fingerprint is retained for the current count.
 
 The original Raspberry Pi project also runs locally with Flask, OpenCV, SQLite and a command-line interface. Its detector uses contour filtering. The two detectors can return different measurements. Only the local Flask app stores the latest 20 scan summaries.
 
@@ -112,8 +117,16 @@ node --test test_browser.mjs
 
 With Node.js 22+ you can test the browser detector and cash arithmetic without installing any npm packages. The Python tests cover synthetic detection, empty and clipped objects, scaling, image orientation, invalid uploads, history retention, CLI output and simulated camera capture. [Project status](to-do-list.md) tracks remaining physical tests.
 
+For an optional Chromium check, install Playwright in your development environment. The test serves the static build on a temporary loopback port and uses a simulated camera stream. It checks capture, denied and cancelled permission, coin review, duplicate detection, exact handovers and that the browser makes only local reads.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python smoke_browser.py
+```
+
 ## Browser build and fonts
 
 The inspection console uses locally hosted Latin subsets of IBM Plex Sans Condensed and IBM Plex Mono, distributed by Fontsource under the [SIL Open Font License](docs/static/fonts/OFL.txt).
 
-To regenerate GitHub Pages after changing the template or demo tray, run `python build_pages.py`. Serve `docs` over HTTP with `python -m http.server 8000 --bind 127.0.0.1 --directory docs`.
+After changing the template, scripts, styles or demo tray, run `python build_pages.py`. It refreshes the page and module version parameters together. Serve `docs` over HTTP with `python -m http.server 8000 --bind 127.0.0.1 --directory docs`.

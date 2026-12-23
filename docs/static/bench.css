@@ -969,20 +969,17 @@ input[type='file'] {
   border-top: 1px solid var(--rule);
 }
 
-#capture {
-  display: none;
-}
-@media (max-width: 805px), (pointer: coarse) {
-  #capture {
-    display: flex;
-  }
+@media (max-width: 1000px) {
   #source-name {
     display: none;
   }
 }
-@media (pointer: coarse) and (min-width: 806px) {
+@media (min-width: 806px) and (max-width: 1000px) {
   #demo {
     margin-right: auto;
+  }
+  #scan .key {
+    padding-inline: 10px;
   }
 }
 @media (max-width: 480px) {
@@ -999,4 +996,64 @@ input[type='file'] {
   #demo svg {
     display: none;
   }
+}
+
+#camera {
+  width: min(94vw, 780px);
+  padding: clamp(14px, 3vw, 22px);
+}
+.camera-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#camera h2 {
+  margin: 0;
+  line-height: 1.1;
+  font-size: clamp(19px, 4vw, 25px);
+}
+#camera-hint {
+  margin: 14px 0;
+}
+#camera-state {
+  color: var(--muted);
+  font: 13px var(--mono);
+}
+.camera-frame {
+  position: relative;
+  margin-bottom: 14px;
+  min-height: 88px;
+  background: var(--mat);
+}
+#viewfinder {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+}
+.camera-frame::after {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--amber), var(--amber)) left top,
+    linear-gradient(var(--amber), var(--amber)) left bottom,
+    linear-gradient(var(--amber), var(--amber)) right top,
+    linear-gradient(var(--amber), var(--amber)) right bottom,
+    linear-gradient(var(--amber), var(--amber)) left top,
+    linear-gradient(var(--amber), var(--amber)) left bottom,
+    linear-gradient(var(--amber), var(--amber)) right top,
+    linear-gradient(var(--amber), var(--amber)) right bottom;
+  background-size:
+    15px 2px,
+    15px 2px,
+    15px 2px,
+    15px 2px,
+    2px 15px,
+    2px 15px,
+    2px 15px,
+    2px 15px;
+  background-repeat: no-repeat;
 }

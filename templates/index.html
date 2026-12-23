@@ -32,7 +32,7 @@
         Open photo
         <input type="file" name="image" required accept="image/jpeg,image/png">
       </label>
-      <button id="capture" type="button" class="key" aria-label="Take photo">
+      <button id="capture" type="button" class="key" aria-label="Take photo" aria-haspopup="dialog">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h4l2-2h4l2 2h4v12H2z"/><circle cx="10" cy="11" r="3.5"/></svg>
         <span>Camera</span>
       </button>
@@ -151,6 +151,10 @@
         <p id="cash-error" role="alert"></p>
       </section>
     </div>
+    <div id="handover" hidden>
+      <p id="split-message" role="status"></p>
+      <div id="split-list"></div>
+    </div>
     <div class="cash-tools">
       <button id="restart">Clear count</button>
       <button id="slip" class="key" type="button">Print</button>
@@ -178,6 +182,20 @@
     {% endif %}
   </main>
 
+  <dialog id="camera" aria-labelledby="camera-title" aria-describedby="camera-hint">
+    <div class="camera-bar">
+      <h2 id="camera-title">Photograph a tray</h2>
+      <button class="key" type="button" autofocus id="cancel-camera">Close</button>
+    </div>
+    <p id="camera-hint">Hold the camera parallel to the tray. Leave space around each coin.</p>
+    <div class="camera-frame">
+      <video id="viewfinder" muted playsinline aria-label="Live camera preview"></video>
+    </div>
+    <div class="camera-bar">
+      <span id="camera-state" role="status"></span>
+      <button class="key primary" type="button" id="shutter" disabled>Take photo</button>
+    </div>
+  </dialog>
   <dialog id="magnifier" aria-labelledby="mag-title">
     <div class="mag-head">
       <h2 id="mag-title"></h2>

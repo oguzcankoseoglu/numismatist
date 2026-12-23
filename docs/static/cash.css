@@ -225,6 +225,29 @@ header {
 #cash-warning {
   font-size: 13px;
 }
+#handover {
+  border-top: 1px solid var(--rule);
+  padding: 14px clamp(14px, 2vw, 22px);
+  break-inside: avoid;
+}
+#split-message {
+  color: var(--amber);
+  font-weight: 600;
+}
+#split-list > div {
+  display: flex;
+  gap: 4px 18px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+#split-list strong {
+  min-width: 90px;
+}
+#split-list span {
+  font: 13px var(--mono);
+  white-space: nowrap;
+}
 @media (max-width: 940px) {
   .ledger {
     grid-template-columns: 1fr 1fr;

@@ -11,6 +11,12 @@ export const money = (cents) => (cents == null ? '—' : euro.format(cents / 100
 const phrases = new Map([
   ['Take photo', 'Foto aufnehmen'],
   ['Camera', 'Kamera'],
+  ['Photograph a tray', 'Münzen fotografieren'],
+  ['Live camera preview', 'Kameravorschau'],
+  [
+    'Hold the camera parallel to the tray. Leave space around each coin.',
+    'Kamera parallel zur Ablage halten. Zwischen den Münzen Platz lassen.',
+  ],
   ['Coin inspection', 'Münzprüfung'],
   ['Guide', 'Anleitung'],
   ['Open photo', 'Foto wählen'],
