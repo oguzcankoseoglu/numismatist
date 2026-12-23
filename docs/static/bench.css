@@ -98,7 +98,7 @@ th,
   margin-left: 12px;
   padding: 3px 0 3px 20px;
 }
-svg:not(#scene):not(#loupe):not(#magnified) {
+svg:not(#scene):not(#loupe):not(#magnified):not(.sample-coin) {
   width: 18px;
   height: 18px;
   flex: none;
@@ -872,7 +872,7 @@ input[type='file'] {
     font-size: 12px;
     gap: 3px;
   }
-  .rail svg:not(#scene):not(#loupe):not(#magnified) {
+  .rail svg:not(#scene):not(#loupe):not(#magnified):not(.sample-coin) {
     width: 15px;
   }
   .detail {
@@ -967,4 +967,36 @@ input[type='file'] {
   color: var(--muted);
   font-size: 14px;
   border-top: 1px solid var(--rule);
+}
+
+#capture {
+  display: none;
+}
+@media (max-width: 805px), (pointer: coarse) {
+  #capture {
+    display: flex;
+  }
+  #source-name {
+    display: none;
+  }
+}
+@media (pointer: coarse) and (min-width: 806px) {
+  #demo {
+    margin-right: auto;
+  }
+}
+@media (max-width: 480px) {
+  #capture {
+    justify-self: center;
+    min-width: 40px;
+    padding-inline: 4px;
+  }
+  #capture span {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  #demo svg {
+    display: none;
+  }
 }

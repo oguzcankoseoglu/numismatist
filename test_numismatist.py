@@ -159,3 +159,25 @@ class AppTests(unittest.TestCase):
         with patch.dict(app.config, MAX_CONTENT_LENGTH=100):
             self.assertEqual(self.upload(encode(demo_image())).status_code, 413)
         self.assertFalse(self.db.exists())
+
+    def test_only_local_forms_can_submit_trays(self):
+        for headers in [{"Origin": "https://other.example"},
+                        {"Sec-Fetch-Site": "cross-site"}]:
+            response = self.client.post("/measure", headers=headers)
+            self.assertEqual(response.status_code, 403)
+        self.assertFalse(self.db.exists())
+        self.assertEqual(self.client.get("/", base_url="http://untrusted.example").status_code, 400)
+        headers = self.client.get("/").headers
+        self.assertEqual(headers["X-Frame-Options"], "DENY")
+        self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+        self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_shared_web_assets_and_static_privacy(self):
+        for file in ("bench.css", "bench.js", "cash.mjs", "money.mjs", "camera.mjs"):
+            res = self.client.get("/static/" + file)
+            self.addCleanup(res.close)
+            self.assertEqual(res.status_code, 200)
+        page = (Path(__file__).parent / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("form-action 'none'", page)
+        self.assertNotIn('action="/measure"', page)
+        self.assertNotIn('id="history"', page)

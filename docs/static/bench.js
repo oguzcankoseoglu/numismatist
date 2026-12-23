@@ -1,15 +1,30 @@
+import { tr, translate, money as value, german } from './language.mjs';
+import { setTray, dirtyCount } from './cash.mjs';
 import { scanPhoto } from './camera.mjs';
 const inBrowser = document.documentElement.dataset.mode === 'browser';
 const byId = (id) => document.getElementById(id);
 const form = byId('scan');
-const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
-const value = (cents) => (cents == null ? '—' : euro.format(cents / 100));
+if (inBrowser) form.removeAttribute('action');
 const element = (tag, text) => {
   const node = document.createElement(tag);
   node.textContent = text;
   return node;
 };
 
+byId('lang').hreflang = tr('de', 'en');
+byId('lang').onclick = (e) => {
+  if (
+    dirtyCount() &&
+    !confirm(
+      tr(
+        'Changing language will clear the current count. Continue?',
+        'Sprachwechsel löscht die Zählung. Fortfahren?',
+      ),
+    )
+  )
+    e.preventDefault();
+};
+const decimal = (n) => (german ? n.replace('.', ',') : n);
 const scene = byId('scene');
 const svg = (tag, attrs, parent, text = '') => {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -136,12 +151,12 @@ function inspectCoin(coin, index, reference) {
   svg('path', { d: 'M-126 0h41M126 0H85M0 -126v41M0 126V85M-100 -15v30M100 -15v30' }, g);
   const number = String(index + 1).padStart(2, '0');
   byId('detail-number').textContent =
-    'Coin ' + number + (coin.cents == null ? '' : '  /  ' + value(coin.cents));
+    tr('Coin ', 'Münze ') + number + (coin.cents == null ? '' : '  /  ' + value(coin.cents));
   byId('detail-value').textContent =
     'Ø ' +
     (coin.diameter_mm === null
-      ? (2 * radius).toFixed(1) + ' px'
-      : coin.diameter_mm.toFixed(2) + ' mm');
+      ? decimal((2 * radius).toFixed(1)) + ' px'
+      : decimal(coin.diameter_mm.toFixed(2)) + ' mm');
   const nominal = Number(
     [...reference.options].find((option) => Number(option.dataset.cents) === coin.cents)?.value,
   );
@@ -149,16 +164,21 @@ function inspectCoin(coin, index, reference) {
     const delta = Number((coin.diameter_mm - nominal).toFixed(2));
     const sign = delta < 0 ? '−' : delta > 0 ? '+' : '';
     byId('comparison').textContent =
-      sign + Math.abs(delta).toFixed(2) + ' mm vs. ' + nominal.toFixed(2) + ' mm nominal';
+      sign +
+      decimal(Math.abs(delta).toFixed(2)) +
+      tr(' mm vs. ', ' mm bei ') +
+      decimal(nominal.toFixed(2)) +
+      tr(' mm nominal', ' mm Nennmaß');
   } else {
     byId('comparison').textContent =
       coin.diameter_mm === null
-        ? 'Select a known value to calibrate.'
-        : 'No euro diameter within 0.30 mm';
+        ? translate('Select a known value to calibrate.')
+        : translate('No euro diameter within 0.30 mm');
   }
   byId('magnified').setAttribute('viewBox', loupe.getAttribute('viewBox'));
   byId('mag-title').textContent = byId('detail-number').textContent;
-  byId('mag-info').textContent = 'Coin ' + number + ' · ' + byId('detail-value').textContent;
+  byId('mag-info').textContent =
+    tr('Coin ', 'Münze ') + number + ' · ' + byId('detail-value').textContent;
   byId('inspection').hidden = false;
 }
 
@@ -181,17 +201,33 @@ function showScan(data, source) {
   byId('csv').onclick = () => downloadMeasurements(data);
   byId('download').href = image;
   if (scene.classList.contains('raw')) byId('guides').click();
-  byId('filename').textContent = source ? source.name : 'Demo · synthetic tray';
+  byId('filename').textContent = source
+    ? source.name
+    : tr('Demo · synthetic tray', 'Demo · simuliert');
   byId('caption').textContent =
-    width + ' × ' + height + ' px  /  ' + (scale ? scale + ' px/mm' : 'Uncalibrated');
+    width +
+    ' × ' +
+    height +
+    ' px  /  ' +
+    (scale ? scale + ' px/mm' : tr('Uncalibrated', 'Ohne Maßstab'));
   byId('count').textContent = data.coin_number;
   byId('amount').textContent = value(data.estimated_cents);
   byId('note').textContent = !coins.length
-    ? 'No coins found. Check contrast and leave space around each coin.'
+    ? tr(
+        'No coins found. Check contrast and leave space around each coin.',
+        'Keine Münzen erkannt. Auf Kontrast und Abstand achten.',
+      )
     : scale
-      ? data.unknown_count + ' unmatched. Values are estimated from diameter alone.'
-      : 'For euro estimates, select a coin you recognise, choose its value and scan again.';
-  byId('unit').textContent = 'Diameter';
+      ? data.unknown_count +
+        tr(
+          ' unmatched. Values are estimated from diameter alone.',
+          ' unklar. Schätzung nur anhand des Durchmessers.',
+        )
+      : tr(
+          'For euro estimates, select a coin you recognise, choose its value and scan again.',
+          'Für Euro-Schätzungen eine bekannte Münze auswählen, Nennwert angeben und erneut prüfen.',
+        );
+  byId('unit').textContent = translate('Diameter');
   const buttons = byId('coins');
   const markers = byId('markers');
   buttons.replaceChildren();
@@ -231,15 +267,15 @@ function showScan(data, source) {
     const ppm = (2 * coins[active].radius) / Number(reference.value);
     form.elements.pixels_per_mm.value = ppm.toFixed(4);
     byId('status').textContent =
-      'Scale set from coin #' +
+      tr('Scale set from coin #', 'Maßstab aus Münze Nr. ') +
       (active + 1) +
-      '. Scan the same photo again for updated estimates.';
+      tr('. Scan the same photo again for updated estimates.', '. Gleiches Foto erneut prüfen.');
     form.querySelector('button[type=submit]').focus();
   };
   coins.forEach((coin, i) => {
     const measurement = scale
-      ? coin.diameter_mm.toFixed(2) + ' mm'
-      : (2 * coin.radius).toFixed(1) + ' px';
+      ? decimal(coin.diameter_mm.toFixed(2)) + ' mm'
+      : decimal((2 * coin.radius).toFixed(1)) + ' px';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'coin';
@@ -288,7 +324,8 @@ function showScan(data, source) {
       if (active === null) byId('inspection').hidden = true;
       else inspectCoin(coin, i, reference);
       reference.value = '';
-      byId('reference-label').textContent = 'Set scale using coin ' + serial;
+      byId('reference-label').textContent =
+        tr('Set scale using coin ', 'Maßstab mit Münze ') + serial;
     };
     ring.onclick = () => {
       button.click();
@@ -335,11 +372,22 @@ async function loadHistory() {
       tr.append(...cells.map((cell) => element('td', cell)));
       rows.append(tr);
     }
-    note.textContent = measurements.length ? '' : 'Your first uploaded scan will appear here.';
+    note.textContent = measurements.length
+      ? ''
+      : translate('Your first uploaded scan will appear here.');
     byId('records').hidden = measurements.length === 0;
   } catch {
-    note.textContent = 'Could not load recent scans.';
+    note.textContent = translate('Could not load recent scans.');
   }
+}
+
+// A fingerprint lives in this tab only. It stops an identical photograph
+// being added to a till twice, including after a scale adjustment.
+async function trayId(file) {
+  if (!file) return 'demo';
+  if (!globalThis.crypto?.subtle) return [file.name, file.size, file.lastModified].join('|');
+  const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  return Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join('');
 }
 
 async function scan(demo) {
@@ -347,7 +395,7 @@ async function scan(demo) {
   const actions = form.querySelectorAll('button');
   form.setAttribute('aria-busy', 'true');
   actions.forEach((button) => (button.disabled = true));
-  status.textContent = 'Measuring coins…';
+  status.textContent = translate('Measuring coins…');
   status.classList.remove('error');
   try {
     const pendingFile = form.elements.image.files[0];
@@ -355,7 +403,7 @@ async function scan(demo) {
     const fields = new FormData(form);
     if (!fields.get('pixels_per_mm')) fields.delete('pixels_per_mm');
     if (!demo && (!source || source.size > 8 * 1024 * 1024))
-      throw new Error('Choose a JPEG or PNG smaller than 8 MiB.');
+      throw new Error(translate('Choose a JPEG or PNG smaller than 8 MiB.'));
     const data = inBrowser
       ? await scanPhoto(
           source,
@@ -364,17 +412,24 @@ async function scan(demo) {
       : demo
         ? await request('/demo')
         : await request('/measure', { method: 'POST', body: fields });
+    const id = await trayId(source);
     if (pendingFile !== form.elements.image.files[0]) return;
     if (demo && pendingFile) {
       form.reset();
-      byId('source-name').textContent = 'or drop a JPEG or PNG';
+      byId('source-name').textContent = translate('or drop a JPEG or PNG');
     }
     showScan(data, source);
-    status.textContent = demo ? '' : 'Scan complete. Found ' + data.coin_number + ' coins.';
+    setTray(data, demo, id);
+    status.textContent = demo
+      ? ''
+      : tr('Scan complete. Found ', 'Erkannte Münzen · ') + data.coin_number + tr(' coins.', '');
     if (!demo && !inBrowser) await loadHistory();
   } catch (error) {
     status.textContent =
-      error.message + (byId('result').hidden ? '' : ' The previous scan is still displayed.');
+      translate(error.message) +
+      (byId('result').hidden
+        ? ''
+        : tr(' The previous scan is still displayed.', ' Vorherige Messung bleibt sichtbar.'));
     status.classList.add('error');
   } finally {
     form.removeAttribute('aria-busy');
@@ -387,11 +442,24 @@ form.onsubmit = (event) => {
   scan(false);
 };
 byId('demo').onclick = () => scan(true);
+// Ask the device for a rear-camera still only after an explicit button press.
+// The regular file picker remains available when the camera is absent.
+byId('capture').onclick = () => {
+  const input = form.elements.image;
+  input.setAttribute('capture', 'environment');
+  try {
+    input.click();
+  } finally {
+    input.removeAttribute('capture');
+  }
+};
 form.elements.image.onchange = () => {
   const current = form.elements.image.files[0];
-  byId('source-name').textContent = current?.name || 'or drop a JPEG or PNG';
+  byId('source-name').textContent = current?.name || translate('or drop a JPEG or PNG');
   byId('calibrate').hidden = true;
-  byId('status').textContent = current ? 'Photo ready. Select Scan photo to inspect it.' : '';
+  byId('status').textContent = current
+    ? translate('Photo ready. Select Scan photo to inspect it.')
+    : '';
   byId('status').classList.remove('error');
   form.elements.pixels_per_mm.value = '';
 };
@@ -410,7 +478,7 @@ document.addEventListener('drop', (event) => {
   if (document.querySelector('dialog[open]')) return;
   const file = event.dataTransfer.files[0];
   if (event.dataTransfer.files.length !== 1 || !['image/jpeg', 'image/png'].includes(file.type)) {
-    byId('status').textContent = 'Drop one JPEG or PNG at a time.';
+    byId('status').textContent = translate('Drop one JPEG or PNG at a time.');
     byId('status').classList.add('error');
     return;
   }

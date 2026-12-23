@@ -8,6 +8,7 @@
   <title>Numismatist · Coin inspection</title>
   <link rel="icon" href="./static/iris.svg">
   <link rel="stylesheet" href="./static/bench.css">
+  <link rel="stylesheet" href="./static/cash.css">
   <script type="module" src="./static/bench.js"></script>
 </head>
 <body>
@@ -17,6 +18,7 @@
       <h1>Numismatist</h1>
       <span class="descriptor">Coin inspection</span>
     </div>
+    <a id="lang" href="?lang=de" hreflang="de">DE</a>
     <button id="instructions" aria-haspopup="dialog">
       <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M7.5 7.5a2.5 2.5 0 1 1 4.1 1.9C10 10.4 10 11 10 12m0 1.5v1"/></svg>
       Guide
@@ -24,12 +26,16 @@
   </header>
 
   <main>
-    <form id="scan" method="post" action="/measure" enctype="multipart/form-data">
+    <form id="scan" method="post" {% if not browser %}action="/measure"{% endif %} enctype="multipart/form-data">
       <label class="upload key">
         <svg viewBox="0 0 20 20"><path d="M10 13V2M5.5 7 10 2l4.5 5M3 11v6h14v-6"/></svg>
         Open photo
         <input type="file" name="image" required accept="image/jpeg,image/png">
       </label>
+      <button id="capture" type="button" class="key" aria-label="Take photo">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h4l2-2h4l2 2h4v12H2z"/><circle cx="10" cy="11" r="3.5"/></svg>
+        <span>Camera</span>
+      </button>
       <span id="source-name">or drop a JPEG or PNG</span>
       <button class="key" type="button" id="demo">
         <svg viewBox="0 0 20 20"><path d="M2 3h16v14H2zM2 14l5-5 4 4 3-3 4 4"/><circle cx="13" cy="7" r="1"/></svg>
@@ -113,6 +119,45 @@
         </label>
       </section>
     </div>
+<section class="close-bar" aria-labelledby="cash-label">
+    <div><h2 id="cash-label">Cash count</h2><p id="cash-caption">Check a tray, count banknotes and compare with the till.</p></div>
+    <button class="key" id="start-cash" aria-haspopup="dialog">Count cash <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10h17m-6-6 6 6-6 6"/></svg></button>
+</section>
+<dialog id="cash" aria-labelledby="cash-title">
+    <div class="cash-head">
+      <div><h2 id="cash-title">Cash count</h2><span id="cash-source"></span></div>
+      <button id="leave-cash" class="key" autofocus>Back to tray</button>
+    </div>
+    <p class="cash-info" id="cash-help">Enter quantities by hand or review the photo first. Only confirmed trays are added. This count lasts until the tab is closed or reloaded.</p>
+    <details id="tray-review">
+      <summary><span id="review-title">Review coins</span><span id="review-subtotal"></span><svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg></summary>
+      <p class="cash-info" id="review-guide">Check every value. Correct a coin or exclude it. Add missed coins to the quantities below.</p>
+      <div id="review-list"></div>
+      <div class="review-foot"><span id="review-progress" role="status"></span><button class="key primary" id="add-tray">Add reviewed tray</button></div>
+    </details>
+    <p id="cash-message" role="status"></p>
+    <div class="ledger">
+      <section><h3><span>Coins</span> <output id="coin-sum">—</output></h3><div id="coin-lines"></div></section>
+      <section><h3><span>Banknotes</span> <output id="note-sum">—</output></h3><div id="note-lines"></div></section>
+      <section class="balance">
+        <h3>Counted cash</h3>
+        <output id="total" aria-live="polite">—</output>
+        <label for="expected">Expected in till (€)</label>
+        <input id="expected" inputmode="decimal" type="text" maxlength="12" placeholder="Optional" autocomplete="off">
+        <p id="difference" role="status"></p>
+        <label for="reserve">Keep for next shift (€)</label>
+        <input id="reserve" inputmode="decimal" type="text" maxlength="12" placeholder="Optional" autocomplete="off">
+        <p id="removable" role="status"></p>
+        <p id="cash-error" role="alert"></p>
+      </section>
+    </div>
+    <div class="cash-tools">
+      <button id="restart">Clear count</button>
+      <button id="slip" class="key" type="button">Print</button>
+      <button id="save-count" class="key primary" type="button">Export count CSV</button>
+    </div>
+    <p id="cash-warning">Counting aid only. Check the physical cash before a handover. No payments, bank deposits or authenticity checks are performed.</p>
+</dialog>
     {% if browser %}
     <p id="privacy">Processed on this device. Your photo stays in this tab. The estimate uses diameter alone. Count by hand before handling cash.</p>
     {% else %}
@@ -156,7 +201,7 @@
       <li>Open a JPEG or PNG up to 16 megapixels and under 8 MiB. Select <b>Scan photo</b> to count round objects.</li>
       <li>To estimate euro values, select a coin in the image or table, choose its known denomination and scan again. Alternatively, enter a known scale. A 100 px object measuring 25 mm gives 4 px/mm.</li>
       <li>Choose a numbered ring or row for a magnified view. Select the detail to enlarge it. Use the arrow keys in the list or enlarged view to step between coins. Switch <b>Guides</b> off to see the photo alone.</li>
-      <li><b>Save JPEG</b> keeps the numbered outlines. <b>Export CSV</b> downloads the measured positions, sizes and any euro estimates.</li>
+      <li><b>Save JPEG</b> keeps the numbered outlines. <b>Export CSV</b> downloads the measured positions, sizes and any euro estimates. Use <b>Count cash</b> to confirm a tray and add banknotes.</li>
     </ol>
     <p>Diameters within 0.30 mm of a standard euro coin yield a tentative match. Verify the total manually.</p>
   </dialog>

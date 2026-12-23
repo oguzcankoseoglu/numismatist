@@ -1,14 +1,38 @@
 # Numismatist
 
-Count coins in an overhead photo, inspect each detection and save a numbered JPEG. With a known scale, the app also estimates euro denominations. The original Raspberry Pi capstone now runs on a laptop with a local Flask app, an OpenCV detector and a command-line interface.
+[**Count cash in your browser**](https://oguzcankoseoglu.github.io/numismatist/?v=3d84b945a807&lang=en) · [**Kassensturz auf Deutsch**](https://oguzcankoseoglu.github.io/numismatist/?v=3d84b945a807&lang=de)
 
-![Numismatist identifies six coins on the demo tray and matches their diameters to euro denominations.](preview.webp)
+At the end of a market day, a café shift or a club event, spread the loose change on a tray. Numismatist measures the coins in a photo. Check the estimates, add the banknotes and compare the total with the till. Everything on the public page runs in your browser.
 
-## Try a tray in your browser
+[![Six coins on a numbered tray. The sample estimate is €3.85.](preview.webp)](https://oguzcankoseoglu.github.io/numismatist/?v=3d84b945a807)
 
-[Open Numismatist](https://oguzcankoseoglu.github.io/numismatist/) on your phone or laptop. On GitHub Pages the image stays on the device. A browser worker performs the measurements and the tab discards them when closed. No upload service, account or camera permission is required to open an existing photo.
+## Try a cash count
 
-The browser and Python editions use separate detectors. The browser estimates circles from contrast, connected regions and their shape. The local OpenCV app uses contour filtering and also keeps a short scan history. Camera angle, scale and lighting affect both. Count by hand before making a financial decision.
+1. Open **Count cash → Review demo coins**. Check the six values and choose **Add reviewed tray**. The coin subtotal is €3.85.
+2. Enter two €50 notes and one €20 note. The total is €123.85. Enter `124,00` as the expected amount. The till is **€0.15 short**.
+3. Keep €20 for the next shift. You can set aside €103.85. Use **Print** for the handover or **Export count CSV** for a spreadsheet. Clear the example before counting real cash.
+
+![German closing sheet with six sample coins, three banknotes and a €20 change float.](cash-count.webp)
+
+### Mit echtem Bargeld
+
+Münzen mit Abstand auf eine einfarbige Fläche legen und direkt von oben fotografieren. **Foto wählen → Foto prüfen** zählt runde Objekte. Für die Schätzung eine bekannte Münze auswählen, ihren Wert unter **Maßstab mit Münze** angeben und das Foto erneut prüfen.
+
+Unter **Kasse zählen** jede Zuordnung kontrollieren und falsche Treffer auslassen. Mit **Münzen übernehmen** die geprüften Stückzahlen zur Zählung hinzufügen. Für weitere Fotos **Zum Foto** wählen. Fehlende Münzen und Banknoten von Hand ergänzen. Der **Sollbestand** ist der erwartete Gesamtbetrag inklusive Wechselgeld. Die **Entnahme** entspricht dem gezählten Betrag abzüglich des Wechselgelds für die nächste Schicht.
+
+### What gets counted
+
+- Each tray starts as a proposal. Correct or exclude uncertain matches. Unmatched pieces require a decision. Add missed coins and banknotes by hand. You can also use the entire sheet manually.
+- The same photo cannot be added twice to a count on the public site. Resizing, re-encoding or taking another picture creates a different file. Move counted coins aside before the next photograph.
+- Amounts use integer euro cents. A positive difference means more cash than expected. Both `12.50` and `12,50` are accepted. Omit thousands separators.
+- Closing or reloading the tab clears the count. The CSV contains denomination counts, amounts in cents and a flag for demo data. It contains no photo, filename or free-text fields.
+- This is a counting aid. Confirm the cash by hand. It cannot authenticate money, assess collectible value, verify a payment or submit bank transactions.
+
+## Camera and privacy
+
+Open a JPEG or PNG from your device or use **Camera** on a phone that supports camera capture. Keep photos under 8 MiB and 16 megapixels. The public page never sends a photo or the cash totals to a server. It draws a bounded preview and measures connected regions in a worker. For the duplicate check, only the file fingerprint is retained for the current count.
+
+The original Raspberry Pi project also runs locally with Flask, OpenCV, SQLite and a command-line interface. Its detector uses contour filtering. The two detectors can return different measurements. Only the local Flask app stores the latest 20 scan summaries.
 
 ## Run the local demo
 
@@ -83,11 +107,12 @@ The local app keeps the latest 20 upload summaries in `instance/measurements.sql
 
 ```sh
 python -m unittest -v
+node --test test_browser.mjs
 ```
 
-The tests cover synthetic detection, empty and clipped objects, scaling, image orientation, invalid uploads, history retention, CLI output and simulated camera capture. [Project status](to-do-list.md) tracks remaining physical tests.
+With Node.js 22+ you can test the browser detector and cash arithmetic without installing any npm packages. The Python tests cover synthetic detection, empty and clipped objects, scaling, image orientation, invalid uploads, history retention, CLI output and simulated camera capture. [Project status](to-do-list.md) tracks remaining physical tests.
 
-## Fonts
+## Browser build and fonts
 
 The inspection console uses locally hosted Latin subsets of IBM Plex Sans Condensed and IBM Plex Mono, distributed by Fontsource under the [SIL Open Font License](docs/static/fonts/OFL.txt).
 
