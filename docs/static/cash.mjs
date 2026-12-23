@@ -1,5 +1,5 @@
-import { coins, notes, units, quantity, parseEuro, addTray, reconcile, toCSV } from './money.mjs?v=97f9f804421c';
-import { tr, money } from './language.mjs?v=97f9f804421c';
+import { coins, notes, units, quantity, parseEuro, addTray, reconcile, toCSV } from './money.mjs?v=14c7f9ee2bc8';
+import { tr, money } from './language.mjs?v=14c7f9ee2bc8';
 
 const $ = (id) => document.getElementById(id);
 const dialog = $('cash');

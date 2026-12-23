@@ -1,10 +1,10 @@
 # Numismatist
 
-[**Count cash in your browser**](https://oguzcankoseoglu.github.io/numismatist/?v=97f9f804421c&lang=en) · [**Kassensturz auf Deutsch**](https://oguzcankoseoglu.github.io/numismatist/?v=97f9f804421c&lang=de)
+[**Count cash in your browser**](https://oguzcankoseoglu.github.io/numismatist/?v=14c7f9ee2bc8&lang=en) · [**Kassensturz auf Deutsch**](https://oguzcankoseoglu.github.io/numismatist/?v=14c7f9ee2bc8&lang=de)
 
 At the end of a market day, a café shift or a club event, spread the loose change on a tray. Numismatist measures the coins in a photo. Check the estimates, add the banknotes and compare the total with the till. Everything on the public page runs in your browser.
 
-[![Six coins on a numbered tray. The sample estimate is €3.85.](preview.webp)](https://oguzcankoseoglu.github.io/numismatist/?v=97f9f804421c)
+[![Six coins on a numbered tray. The sample estimate is €3.85.](preview.webp)](https://oguzcankoseoglu.github.io/numismatist/?v=14c7f9ee2bc8)
 
 ## Try a cash count
 

@@ -1,4 +1,4 @@
-import { tr } from './language.mjs?v=97f9f804421c';
+import { tr } from './language.mjs?v=14c7f9ee2bc8';
 
 const $ = (id) => document.getElementById(id);
 const stopTracks = (stream) => stream?.getTracks().forEach((track) => track.stop());

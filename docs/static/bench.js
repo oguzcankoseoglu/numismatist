@@ -1,7 +1,7 @@
-import { tr, translate, money as value, german } from './language.mjs?v=97f9f804421c';
-import { setTray, dirtyCount, pendingTray } from './cash.mjs?v=97f9f804421c';
-import { scanPhoto } from './camera.mjs?v=97f9f804421c';
-import { enableCamera } from './viewfinder.mjs?v=97f9f804421c';
+import { tr, translate, money as value, german } from './language.mjs?v=14c7f9ee2bc8';
+import { setTray, dirtyCount, pendingTray } from './cash.mjs?v=14c7f9ee2bc8';
+import { scanPhoto } from './camera.mjs?v=14c7f9ee2bc8';
+import { enableCamera } from './viewfinder.mjs?v=14c7f9ee2bc8';
 const inBrowser = document.documentElement.dataset.mode === 'browser';
 const byId = (id) => document.getElementById(id);
 const form = byId('scan');

@@ -58,6 +58,7 @@ def exercise(page, base):
     page.goto(base)
     find = page.locator
     expect(find("#inspection")).to_be_visible()
+    expect(find("#capture")).to_have_accessible_name("Kamera")
     assert page.evaluate("requests.length") == 0
     find("#capture").click()
     expect(find("#shutter")).to_be_enabled()
