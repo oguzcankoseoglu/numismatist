@@ -4,6 +4,7 @@ from base64 import b64decode
 from io import BytesIO
 import json
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 import sys
@@ -191,7 +192,10 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.upload(tray, pixels_per_mm=["4", "5"]).status_code, 400)
         self.assertEqual(self.upload(tray, extra="ignored").status_code, 400)
         files = [(BytesIO(tray), name) for name in ("first.png", "next.png")]
-        self.assertEqual(self.client.post("/measure", data={"image": files}).status_code, 400)
+        # The multipart test client spools this two-photo request to disk.
+        with self.client.post("/measure", data={"image": files}) as response:
+            self.addCleanup(response.request.input_stream.close)
+            self.assertEqual(response.status_code, 400)
         self.assertFalse(self.db.exists())
 
     def test_shared_web_assets_and_static_privacy(self):
@@ -203,3 +207,15 @@ class AppTests(unittest.TestCase):
         self.assertIn("form-action 'none'", page)
         self.assertNotIn('action="/measure"', page)
         self.assertNotIn('id="history"', page)
+
+    def test_browser_imports_and_worker_match_the_page_version(self):
+        root = Path(__file__).parent / "docs"
+        page = (root / "index.html").read_text(encoding="utf-8")
+        versions = re.findall(r"\?v=([a-f0-9]{12})", page)
+        self.assertEqual(len(versions), 3)
+        self.assertEqual(len(set(versions)), 1)
+        for module in (root / "static").glob("*.*js"):
+            code = module.read_text(encoding="utf-8")
+            for name, query in re.findall(r"""['"]\./([\w.-]+\.mjs)([^'"]*)['"]""", code):
+                self.assertEqual(query, "?v=" + versions[0], module.name)
+                self.assertTrue((module.parent / name).is_file(), name)
