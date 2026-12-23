@@ -28,14 +28,14 @@
         Open photo
         <input type="file" name="image" required accept="image/jpeg,image/png">
       </label>
-      <span id="source-name">JPEG or PNG</span>
+      <span id="source-name">or drop a JPEG or PNG</span>
       <button class="key" type="button" id="demo">
         <svg viewBox="0 0 20 20"><path d="M2 3h16v14H2zM2 14l5-5 4 4 3-3 4 4"/><circle cx="13" cy="7" r="1"/></svg>
-        Try demo
+        Demo tray
       </button>
       <label class="scale">
         Scale
-        <span><input type="number" step="any" min="0.01" max="10000" name="pixels_per_mm" placeholder="Optional" aria-label="Pixels per millimetre"> px/mm</span>
+        <span><input type="number" step="any" min="0.01" max="10000" name="pixels_per_mm" placeholder="Optional" aria-label="Scale, pixels per millimetre"> px/mm</span>
       </label>
       <button class="key primary" type="submit">
         <svg viewBox="0 0 20 20"><path d="M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5M1 10h18"/></svg>
@@ -68,24 +68,44 @@
         </div>
         <footer>
           <span id="caption"></span>
-          <span id="position"></span>
+          <span id="position"></span><button type="button" id="csv">Export CSV <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></button>
         </footer>
       </section>
 
       <section class="readout" aria-label="Measurements">
         <div class="stats">
-          <div><span>Coins found</span><strong id="count"></strong></div>
-          <div><span>Matched value</span><strong id="amount"></strong></div>
+          <div><span>Count</span><strong id="count"></strong></div>
+          <div><span>Euro estimate</span><strong id="amount"></strong></div>
         </div>
         <div class="legend"><span>Coin</span><span id="unit"></span><span>Estimate</span></div>
         <div id="coins" role="group" aria-label="Detected coins"></div>
+        <div id="inspection" hidden>
+          <div class="detail">
+            <button type="button" id="enlarge" aria-label="Enlarge selected coin" title="Enlarge selected coin" aria-haspopup="dialog">
+              <svg id="loupe" role="img" aria-label="Detail of selected coin">
+              <image id="crop" preserveAspectRatio="none"/>
+              <g id="caliper"></g>
+            </svg>
+              <svg class="expand" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2h5m4 0h5v5M2 11v5h5m4 0h5v-5"/></svg>
+            </button>
+            <div class="reading" aria-live="polite">
+              <b id="detail-number"></b>
+              <strong id="detail-value"></strong>
+              <span id="comparison"></span>
+            </div>
+            <div class="stepper">
+              <button type="button" id="previous" aria-label="Previous coin">‹</button>
+              <button type="button" id="next" aria-label="Next coin">›</button>
+            </div>
+          </div>
+        </div>
         <p id="note"></p>
         <label id="calibrate" hidden>
           <span id="reference-label"></span>
           <select id="reference">
             <option value="">Choose denomination</option>
             {% for cents, diameter in diameters.items() %}
-            <option value="{{ diameter }}">{{ "€%.2f"|format(cents / 100) }} · {{ diameter }} mm</option>
+            <option value="{{ diameter }}" data-cents="{{ cents }}">{{ "€%.2f"|format(cents / 100) }} · {{ diameter }} mm</option>
             {% endfor %}
           </select>
         </label>
@@ -98,7 +118,7 @@
         <span id="history-count"></span>
         <svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg>
       </summary>
-      <p>Only the last 20 upload summaries are saved locally. The app does not save demo scans or photographs.</p>
+      <p>Only the last 20 scan summaries are kept on this computer. Demo scans and photographs are never saved.</p>
       <p id="history-note" role="status"></p>
       <table id="records" hidden aria-label="Recent scans">
         <thead><tr><th>Local time</th><th>Coins</th><th>Unmatched</th><th>Matched value</th></tr></thead>
@@ -107,6 +127,21 @@
     </details>
   </main>
 
+  <dialog id="magnifier" aria-labelledby="mag-title">
+    <div class="mag-head">
+      <h2 id="mag-title"></h2>
+      <button id="dismiss" class="key" autofocus>Close</button>
+    </div>
+    <svg id="magnified" role="img" aria-label="Enlarged preview of selected coin">
+      <use href="#crop"/>
+      <use href="#caliper"/>
+    </svg>
+    <div class="mag-caption">
+      <button id="back" class="key" aria-label="Previous coin">‹</button>
+      <span id="mag-info" aria-live="polite"></span>
+      <button id="forward" class="key" aria-label="Next coin">›</button>
+    </div>
+  </dialog>
   <dialog id="guide" aria-labelledby="guide-title">
     <button id="close" class="key">Close</button>
     <h2 id="guide-title">Scan a coin tray</h2>
@@ -114,7 +149,8 @@
       <li>Use soft light and photograph the coins from above on a plain, contrasting background. Keep them separated and clear of the edges.</li>
       <li>Open a JPEG or PNG up to 16 megapixels and under 8 MiB. Select <b>Scan photo</b> to count round objects.</li>
       <li>To estimate euro values, select a coin in the image or table, choose its known denomination and scan again. Alternatively, enter a known scale. A 100 px object measuring 25 mm gives 4 px/mm.</li>
-      <li>Switch <b>Guides</b> off to compare the original photo. <b>Save JPEG</b> keeps a copy with numbered outlines.</li>
+      <li>Choose a numbered ring or row for a magnified view. Select the detail to enlarge it. Use the arrow keys in the list or enlarged view to step between coins. Switch <b>Guides</b> off to see the photo alone.</li>
+      <li><b>Save JPEG</b> keeps the numbered outlines. <b>Export CSV</b> downloads the measured positions, sizes and any euro estimates.</li>
     </ol>
     <p>Diameters within 0.30 mm of a standard euro coin yield a tentative match. Verify the total manually.</p>
   </dialog>

@@ -17,12 +17,16 @@ python app.py
 
 On Windows use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell, then run the same installation and start commands.
 
-Open [127.0.0.1:5000](http://127.0.0.1:5000). The demo passes six synthetic coins through the actual detector. Expect **6 coins, €3.85 matched, 0 unmatched**. Select a coin in the image or list to see which measurement belongs to it. Move the pointer across the photo to read its pixel coordinates. Toggle **Guides** to compare detections with the original, or choose **Save JPEG** to keep an annotated copy.
+Open [127.0.0.1:5000](http://127.0.0.1:5000). The demo passes six synthetic coins through the actual detector. Expect **6 coins, €3.85 matched, 0 unmatched**. Select a numbered ring or row to inspect the coin and compare its measured diameter with the nearest matching euro denomination. Select the round detail to enlarge it. Use the arrow keys to move between coins, then press Escape to return to the tray.
+
+- **Guides** toggles the numbered outlines. Move the pointer across the photo to read its pixel coordinates.
+- **Save JPEG** downloads an annotated photo.
+- **Export CSV** saves one row per detection with centre coordinates, radius, scale, diameter and estimated euro cents. Pixel values refer to the original oriented photo. Unavailable measurements are blank. The filename and photo stay out of the CSV.
 
 ## Scan your own tray
 
 1. Place the coins flat on a plain, contrasting surface with space between each coin and around the edges of the frame. Use soft light and photograph the tray directly from above.
-2. Choose a JPEG or PNG and select **Scan photo**. Leave the scale blank to count any currency, tokens or similar circular pieces.
+2. Choose a JPEG or PNG or drop one onto the page. Select **Scan photo**. Leave the scale blank to count any currency, tokens or similar circular pieces.
 3. For euro estimates, select a detected coin whose denomination you know. Choose its value under **Set scale** and scan the same photo again. Alternatively, divide a known distance in the original image by its real length in millimetres. A 25 mm reference spanning 100 pixels gives 4 pixels per mm.
 4. Review the outlines before relying on the count. The subtotal includes matched coins only. Unmatched detections still count towards the number of pieces.
 

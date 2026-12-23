@@ -5,7 +5,7 @@ The [original capstone checklist](https://github.com/oguzcankoseoglu/numismatist
 ## Working locally
 
 - [x] Run a repeatable software demo without GPIO or a controller.
-- [x] Inspect numbered detections, measure radii and export annotated photographs.
+- [x] Enlarge numbered detections, check diameters and export annotated photos or CSV measurements.
 - [x] Calibrate using a known coin and report unmatched detections separately.
 - [x] Store recent measurement summaries in SQLite with bounded retention.
 - [x] Exercise camera capture with a simulated process and timeout.

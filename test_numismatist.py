@@ -17,7 +17,7 @@ from PIL import Image
 
 from app import app
 from cli import capture
-from coins import DEMO_SCALE, InvalidInput, decode, demo_image, measure
+from coins import DEMO_SCALE, EURO_DIAMETERS, InvalidInput, decode, demo_image, measure
 
 
 def encode(image, extension=".png"):
@@ -32,6 +32,21 @@ class DetectorTests(unittest.TestCase):
         self.assertEqual(results["estimated_cents"], 385)
         self.assertEqual(results["unknown_count"], 0)
         self.assertEqual(decode(preview).shape, (360, 600, 3))
+
+    def test_inspection_numbers_and_diameters_share_the_same_scale(self):
+        image = demo_image()
+        unscaled, _ = measure(image)
+        # Reproduce the web desk's "set scale" operation for each known coin.
+        for reference, cents in zip(unscaled["coins"], [200, 50, 10, 5, 100, 20]):
+            with self.subTest(reference=cents):
+                scale = round(2 * reference["radius"] / EURO_DIAMETERS[cents], 4)
+                result, _ = measure(image, scale)
+                self.assertEqual(result["estimated_cents"], 385)
+                self.assertEqual(result["coin_radii"], unscaled["coin_radii"])
+                for point, coin in zip(unscaled["coins"], result["coins"]):
+                    self.assertEqual((point["x"], point["y"]), (coin["x"], coin["y"]))
+                    self.assertAlmostEqual(coin["diameter_mm"], 2 * point["radius"] / scale,
+                                           delta=0.005)
 
     def test_unknowns_excluded_from_subtotal(self):
         image = np.full((300, 500, 3), 255, dtype=np.uint8)
