@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="{{ 'browser' if browser else 'local' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  {% if browser %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; worker-src 'self'">{% endif %}
   <title>Numismatist · Coin inspection</title>
-  <link rel="icon" href="/static/iris.svg">
-  <link rel="stylesheet" href="/static/bench.css">
-  <script defer src="/static/bench.js"></script>
+  <link rel="icon" href="./static/iris.svg">
+  <link rel="stylesheet" href="./static/bench.css">
+  <script type="module" src="./static/bench.js"></script>
 </head>
 <body>
   <header>
     <div class="brand">
-      <img src="/static/iris.svg" alt="" width="42" height="42">
+      <img src="./static/iris.svg" alt="" width="42" height="42">
       <h1>Numismatist</h1>
       <span class="descriptor">Coin inspection</span>
     </div>
@@ -111,6 +113,9 @@
         </label>
       </section>
     </div>
+    {% if browser %}
+    <p id="privacy">Processed on this device. Your photo stays in this tab. The estimate uses diameter alone. Count by hand before handling cash.</p>
+    {% else %}
     <details id="history">
       <summary>
         <svg viewBox="0 0 20 20"><path d="M2 9a8 8 0 1 1 1.5 6M2 4v5h5M10 5v5l3 2"/></svg>
@@ -125,6 +130,7 @@
         <tbody id="rows"></tbody>
       </table>
     </details>
+    {% endif %}
   </main>
 
   <dialog id="magnifier" aria-labelledby="mag-title">

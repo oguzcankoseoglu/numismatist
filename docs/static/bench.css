@@ -961,3 +961,10 @@ input[type='file'] {
     font-size: 13px;
   }
 }
+
+#privacy {
+  padding: 14px 18px;
+  color: var(--muted);
+  font-size: 14px;
+  border-top: 1px solid var(--rule);
+}

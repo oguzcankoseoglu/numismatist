@@ -1,3 +1,5 @@
+import { scanPhoto } from './camera.mjs';
+const inBrowser = document.documentElement.dataset.mode === 'browser';
 const byId = (id) => document.getElementById(id);
 const form = byId('scan');
 const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
@@ -354,9 +356,14 @@ async function scan(demo) {
     if (!fields.get('pixels_per_mm')) fields.delete('pixels_per_mm');
     if (!demo && (!source || source.size > 8 * 1024 * 1024))
       throw new Error('Choose a JPEG or PNG smaller than 8 MiB.');
-    const data = demo
-      ? await request('/demo')
-      : await request('/measure', { method: 'POST', body: fields });
+    const data = inBrowser
+      ? await scanPhoto(
+          source,
+          fields.has('pixels_per_mm') ? Number(fields.get('pixels_per_mm')) : null,
+        )
+      : demo
+        ? await request('/demo')
+        : await request('/measure', { method: 'POST', body: fields });
     if (pendingFile !== form.elements.image.files[0]) return;
     if (demo && pendingFile) {
       form.reset();
@@ -364,7 +371,7 @@ async function scan(demo) {
     }
     showScan(data, source);
     status.textContent = demo ? '' : 'Scan complete. Found ' + data.coin_number + ' coins.';
-    if (!demo) await loadHistory();
+    if (!demo && !inBrowser) await loadHistory();
   } catch (error) {
     status.textContent =
       error.message + (byId('result').hidden ? '' : ' The previous scan is still displayed.');
@@ -410,5 +417,5 @@ document.addEventListener('drop', (event) => {
   form.elements.image.files = event.dataTransfer.files;
   form.elements.image.dispatchEvent(new Event('change'));
 });
-loadHistory();
+if (!inBrowser) loadHistory();
 scan(true);

@@ -13,9 +13,12 @@ from coins import (
     decode, demo_image, measure, parse_scale,
 )
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="docs/static", static_url_path="/static")
 app.config.update(
     MAX_CONTENT_LENGTH=8 * 1024 * 1024,
+    MAX_FORM_PARTS=8,
+    MAX_FORM_MEMORY_SIZE=128 * 1024,
+    TRUSTED_HOSTS=["127.0.0.1", "localhost", "[::1]"],
     DATABASE=Path(app.instance_path) / "measurements.sqlite3",
 )
 
@@ -78,9 +81,27 @@ def database_error(error):
     return jsonify(error="Could not access local history. Check the instance folder."), 500
 
 
+@app.before_request
+def only_local_forms():
+    origin = request.headers.get("Origin")
+    if request.method == "POST" and (
+        (origin and origin != request.host_url.rstrip("/"))
+        or request.headers.get("Sec-Fetch-Site") == "cross-site"
+    ):
+        return jsonify(error="Use the local coin desk."), 403
+
+
 @app.after_request
 def no_cache(response):
     response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; frame-ancestors 'none'; form-action 'self'; "
+        "object-src 'none'; base-uri 'none'; img-src 'self' data:; style-src 'self'; "
+        "style-src-attr 'unsafe-inline'; worker-src 'self'"
+    )
     return response
 
 

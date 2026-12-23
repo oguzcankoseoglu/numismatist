@@ -4,7 +4,13 @@ Count coins in an overhead photo, inspect each detection and save a numbered JPE
 
 ![Numismatist identifies six coins on the demo tray and matches their diameters to euro denominations.](preview.webp)
 
-## Run the demo
+## Try a tray in your browser
+
+[Open Numismatist](https://oguzcankoseoglu.github.io/numismatist/) on your phone or laptop. On GitHub Pages the image stays on the device. A browser worker performs the measurements and the tab discards them when closed. No upload service, account or camera permission is required to open an existing photo.
+
+The browser and Python editions use separate detectors. The browser estimates circles from contrast, connected regions and their shape. The local OpenCV app uses contour filtering and also keeps a short scan history. Camera angle, scale and lighting affect both. Count by hand before making a financial decision.
+
+## Run the local demo
 
 Use Python 3.10 or newer. From the repository root on Linux or macOS, run the following commands.
 
@@ -83,4 +89,6 @@ The tests cover synthetic detection, empty and clipped objects, scaling, image o
 
 ## Fonts
 
-The inspection console uses locally hosted Latin subsets of IBM Plex Sans Condensed and IBM Plex Mono, distributed by Fontsource under the [SIL Open Font License](static/fonts/OFL.txt).
+The inspection console uses locally hosted Latin subsets of IBM Plex Sans Condensed and IBM Plex Mono, distributed by Fontsource under the [SIL Open Font License](docs/static/fonts/OFL.txt).
+
+To regenerate GitHub Pages after changing the template or demo tray, run `python build_pages.py`. Serve `docs` over HTTP with `python -m http.server 8000 --bind 127.0.0.1 --directory docs`.
