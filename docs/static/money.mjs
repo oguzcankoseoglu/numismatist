@@ -126,3 +126,59 @@ export function toCSV(count, demo) {
   ];
   return rows.map((row) => row.join(',')).join('\r\n') + '\r\n';
 }
+
+// Quote a cash sale without mutating the till or assuming the tender is already available.
+// Input amounts are strings in euros. All arithmetic after parsing is in integer cents.
+export function changeQuote(counts, price, paid) {
+  const due = parseEuro(price);
+  const tender = parseEuro(paid);
+  if (due === null || tender === null) return null;
+  const cents = tender - due;
+  if (cents < 0) return { status: 'short', cents: -cents };
+  if (cents === 0) return { status: 'exact', cents, pieces: [] };
+
+  const rows = [...units]
+    .sort((a, b) => b - a)
+    .map((unit) => ({ unit, count: quantity(counts[unit] ?? 0) }))
+    .filter((row) => row.count && row.unit <= cents);
+  if (rows.reduce((sum, row) => sum + row.unit * row.count, 0) < cents)
+    return { status: 'change', cents };
+
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const divisor = rows.reduce((d, row) => gcd(d, row.unit), 0);
+  if (cents % divisor) return { status: 'change', cents };
+  const target = cents / divisor;
+  if (target > 50_000) return { status: 'manual', cents };
+
+  // Bounded knapsack. Groups of 1, 2, 4, … pieces cover all counts while keeping
+  // work logarithmic in the size of the drawer. Earlier ties keep larger units.
+  const best = new Uint32Array(target + 1).fill(0x7fffffff);
+  best[0] = 0;
+  const decisions = rows.map(({ unit, count }) => {
+    const chosen = new Uint32Array(target + 1);
+    const step = unit / divisor;
+    let left = Math.min(count, Math.floor(target / step));
+    for (let group = 1; left > 0; group *= 2) {
+      const n = Math.min(group, left);
+      const value = n * step;
+      for (let sum = target; sum >= value; sum--) {
+        if (best[sum - value] + n >= best[sum]) continue;
+        best[sum] = best[sum - value] + n;
+        chosen[sum] = chosen[sum - value] + n;
+      }
+      left -= n;
+    }
+    return chosen;
+  });
+  if (best[target] === 0x7fffffff) return { status: 'change', cents };
+  const pieces = [];
+  let remaining = target;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const count = decisions[i][remaining];
+    if (!count) continue;
+    const unit = rows[i].unit;
+    pieces.push({ unit, count });
+    remaining -= count * (unit / divisor);
+  }
+  return { status: 'exact', cents, pieces: pieces.reverse() };
+}

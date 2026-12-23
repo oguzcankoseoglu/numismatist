@@ -1,16 +1,4 @@
 /* The cash sheet has a separate total. Scans are only a proposal until reviewed. */
-header {
-  gap: 20px;
-}
-.brand {
-  margin-right: auto;
-}
-#lang {
-  font: 600 13px var(--mono);
-  min-height: 40px;
-  padding-inline: 5px;
-}
-.close-bar,
 .cash-head,
 .cash-tools,
 .review-foot,
@@ -20,30 +8,12 @@ header {
   justify-content: space-between;
   gap: 14px;
 }
-.close-bar {
-  border-top: 1px solid var(--rule);
-  padding: 16px 21px;
-  background: #1a2021;
-}
-.close-bar h2 {
-  font-size: 21px;
-  letter-spacing: -0.4px;
-}
-.close-bar p,
 #cash-source,
 .cash-info,
 #cash-warning {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.35;
-}
-#start-cash {
-  color: var(--amber);
-  border-color: #95764c;
-  background: transparent;
-}
-#start-cash:hover {
-  border-color: var(--amber);
 }
 #cash {
   width: min(1060px, 96vw);
@@ -56,24 +26,24 @@ header {
 .cash-head {
   padding: 18px 24px;
   border-bottom: 1px solid var(--rule);
-  background: #191f20;
+  background: #e3eee2 url(engraving.svg) right bottom / auto 160% no-repeat;
 }
 .cash-head h2 {
   margin: 0 0 2px;
-  font-size: 28px;
+  font-size: 32px;
   line-height: 1.15;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.05em;
 }
 .cash-head #cash-source {
   font: 400 12px var(--mono);
-  color: var(--amber);
+  color: var(--green);
 }
 #cash-help,
 #cash-warning {
   padding: 13px 24px;
 }
 #tray-review {
-  background: var(--mat);
+  background: white;
   border-block: 1px solid var(--rule);
   padding: 0 24px;
 }
@@ -81,7 +51,7 @@ header {
   font-size: 17px;
 }
 #review-subtotal {
-  color: var(--amber);
+  color: var(--green);
   font: 500 15px var(--mono);
 }
 #review-list {
@@ -112,14 +82,15 @@ header {
 }
 #review-list select {
   height: 39px;
-  background: #232a2a;
+  background: white;
+  border: 1px solid #87978b;
   min-width: 0;
   margin: 0;
   padding: 0 6px;
 }
 #cash [aria-invalid='true'] {
-  border-color: #faab85;
-  color: #ffbf9d;
+  border-color: var(--red);
+  color: var(--red);
 }
 .review-foot {
   padding: 12px 0;
@@ -130,7 +101,7 @@ header {
 }
 #cash-message:not(:empty) {
   padding: 12px 24px;
-  color: var(--amber);
+  color: var(--green);
 }
 .ledger {
   display: grid;
@@ -150,11 +121,11 @@ header {
 }
 .ledger h3 output {
   font: 400 15px var(--mono);
-  color: var(--amber);
+  color: var(--green);
 }
 .ledger-row {
   display: grid;
-  grid-template-columns: 1fr minmax(59px, 72px) 1.25fr;
+  grid-template-columns: minmax(0, 1fr) minmax(56px, 70px) minmax(0, 1.3fr);
   align-items: center;
   min-height: 45px;
   border-top: 1px solid var(--rule);
@@ -169,7 +140,7 @@ header {
 .ledger input {
   width: 100%;
   height: 34px;
-  background: var(--mat);
+  background: white;
   font: 400 15px var(--mono);
   color: var(--ink);
   text-align: right;
@@ -179,15 +150,16 @@ header {
   border-radius: 1px;
 }
 .balance {
-  background: #192021;
+  background: #edf3eb;
 }
 .balance h3 {
   color: var(--muted);
   margin: 0 0 3px;
 }
 .balance output {
-  font: 400 clamp(29px, 3vw, 42px) / 1.25 var(--mono);
-  color: var(--amber);
+  font: 640 clamp(29px, 3.2vw, 46px) / 1.25 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--green);
   display: block;
   letter-spacing: -0.05em;
   overflow-wrap: anywhere;
@@ -209,11 +181,11 @@ header {
 }
 #cash-error,
 .variance {
-  color: #ffb58b;
+  color: var(--red);
 }
 #removable,
 .balanced {
-  color: #b1d6b8;
+  color: var(--green);
 }
 .cash-tools {
   padding: 15px 24px 0;
@@ -231,7 +203,7 @@ header {
   break-inside: avoid;
 }
 #split-message {
-  color: var(--amber);
+  color: var(--green);
   font-weight: 600;
 }
 #split-list > div {
@@ -294,15 +266,6 @@ header {
   .cash-head h2 {
     font-size: 23px;
   }
-  .close-bar {
-    padding: 14px;
-  }
-  .close-bar p {
-    font-size: 13px;
-  }
-  .close-bar h2 {
-    font-size: 18px;
-  }
   .ledger {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -343,7 +306,7 @@ header {
   }
   #review-list b {
     position: absolute;
-    background: var(--mat);
+    background: white;
     top: 0;
     left: 0;
     font-size: 10px;
@@ -352,30 +315,11 @@ header {
     font-size: 13px;
     padding: 0 3px;
   }
-  header {
-    gap: 10px;
-  }
-  #lang {
-    padding-inline: 1px;
-  }
   html[lang='de'] .rail svg:not(#scene):not(#loupe) {
     display: none;
   }
 }
 @media (max-width: 420px) {
-  .brand img {
-    width: 30px;
-    height: 30px;
-  }
-  h1 {
-    font-size: 23px;
-  }
-  .brand {
-    gap: 6px;
-  }
-  .close-bar {
-    align-items: flex-start;
-  }
   #review-list label {
     grid-template-columns: 38px 1fr;
     gap: 2px;
@@ -411,15 +355,146 @@ header {
   html[lang='de'] #instructions svg {
     display: none;
   }
-  html[lang='de'] #amount {
-    font-size: 27px;
+}
+#cash {
+  --mat: #fff;
+}
+.cash-head h2,
+#split-message {
+  color: var(--green);
+}
+#cash-source,
+.cash-info,
+#cash-warning {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.cash-head #cash-source {
+  font-weight: 600;
+}
+#cash input:focus-visible,
+#cash select:focus-visible {
+  outline-offset: 1px;
+}
+#cash .variance,
+#cash [aria-invalid='true'] {
+  color: var(--red);
+}
+#cash [aria-invalid='true'] {
+  background: #fff1e9;
+}
+#tray-review {
+  background: #f6f7f0;
+}
+#tray-review summary,
+#change-desk summary {
+  min-height: 44px;
+  font-weight: 600;
+}
+#tray-review summary output,
+#change-total {
+  margin-left: auto;
+}
+#tray-review summary svg,
+#change-desk summary svg {
+  margin-left: 7px;
+}
+#change-desk {
+  padding: 0 24px;
+  border-top: 1px solid var(--rule);
+}
+#change-total {
+  color: var(--green);
+  font: 600 16px var(--mono);
+}
+#change-message {
+  min-height: 19px;
+  margin: 9px 0 15px;
+  font: 600 15px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.change-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+  margin-top: 12px;
+}
+.change-line label {
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 0;
+}
+.change-line input {
+  width: 100%;
+  display: block;
+  font: 16px var(--mono);
+  margin-top: 5px;
+  border: 1px solid #8a9e91;
+  background: white;
+  height: 42px;
+  padding: 0 10px;
+}
+#clear-change,
+#restart {
+  font-size: 14px;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#leave-cash {
+  background: var(--panel);
+}
+#cash summary {
+  gap: 7px;
+}
+@media (max-width: 650px) {
+  #change-desk {
+    padding-inline: 14px;
   }
-  html[lang='de'] .reading strong,
-  html[lang='de'] .reading b {
-    overflow-wrap: anywhere;
+  .change-line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .change-line label {
+    font-size: 14px;
+  }
+  #clear-change {
+    grid-column: span 2;
+    min-height: 34px;
+  }
+  #change-message {
+    font-size: 14px;
+  }
+  .ledger section {
+    padding-block: 14px;
+  }
+  .cash-head {
+    gap: 9px;
+  }
+}
+@media (max-width: 420px) {
+  .cash-head h2 {
+    font-size: 22px;
+  }
+  #cash #leave-cash {
+    font-size: 13px;
+  }
+  #tray-review summary,
+  #change-desk summary {
+    font-size: 14px;
+  }
+  #review-subtotal,
+  #change-total {
+    font-size: 14px;
   }
 }
 @media print {
+  #change-desk {
+    display: none !important;
+  }
+
   :root {
     color-scheme: light;
     --ink: #111;
@@ -441,6 +516,7 @@ header {
       #cash-help,
       #tray-review,
       #cash-message,
+      #change-desk,
       .cash-tools,
       #leave-cash
     ) {

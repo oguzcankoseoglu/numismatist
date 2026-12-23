@@ -1,10 +1,10 @@
 # Numismatist
 
-[**Count cash in your browser**](https://oguzcankoseoglu.github.io/numismatist/?v=14c7f9ee2bc8&lang=en) · [**Kassensturz auf Deutsch**](https://oguzcankoseoglu.github.io/numismatist/?v=14c7f9ee2bc8&lang=de)
+[**Count cash in your browser**](https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6&lang=en) · [**Kassensturz auf Deutsch**](https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6&lang=de)
 
 At the end of a market day, a café shift or a club event, spread the loose change on a tray. Numismatist measures the coins in a photo. Check the estimates, add the banknotes and compare the total with the till. Everything on the public page runs in your browser.
 
-[![Six coins on a numbered tray. The sample estimate is €3.85.](preview.webp)](https://oguzcankoseoglu.github.io/numismatist/?v=14c7f9ee2bc8)
+[![Six coins on a numbered tray. The sample estimate is €3.85.](preview.webp)](https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6)
 
 ## Try a cash count
 
@@ -14,6 +14,12 @@ At the end of a market day, a café shift or a club event, spread the loose chan
 
 ![German closing sheet with six sample coins, three banknotes and a €20 change float.](cash-count.webp)
 
+### Give change from the actual drawer
+
+Open **Count cash → Make change**. Enter the price and the cash received. For a €4 sale paid with €10, a drawer containing one €5 note and three €2 coins can return €6 using the three coins. Picking the largest note first would leave €1 missing.
+
+The preview finds the fewest pieces using only the counted stock. It tells you if the payment is short, the amount cannot be made exactly or the calculation needs a manual check. It leaves the count, printout and CSV unchanged. The cash received is not assumed to be available in the drawer.
+
 ### Mit echtem Bargeld
 
 Münzen mit Abstand auf eine einfarbige Fläche legen. **Kamera → Foto aufnehmen** öffnet die Vorschau und nimmt ein Bild auf. Alternativ ein vorhandenes Bild mit **Foto wählen** öffnen. **Foto prüfen** zählt runde Objekte. Für die Schätzung eine bekannte Münze auswählen, ihren Wert unter **Maßstab mit Münze** angeben und das Foto erneut prüfen.
@@ -21,6 +27,8 @@ Münzen mit Abstand auf eine einfarbige Fläche legen. **Kamera → Foto aufnehm
 Unter **Kasse zählen** jede Zuordnung kontrollieren und falsche Treffer auslassen. Mit **Münzen übernehmen** die geprüften Stückzahlen zur Zählung hinzufügen. Für weitere Fotos **Zum Foto** wählen. Fehlende Münzen und Banknoten von Hand ergänzen. Der **Sollbestand** ist der erwartete Gesamtbetrag inklusive Wechselgeld. Die **Entnahme** entspricht dem gezählten Betrag abzüglich des Wechselgelds für die nächste Schicht.
 
 Der **Vorschlag für die Übergabe** zeigt, welche Münzen und Scheine in der Kasse bleiben und welche entnommen werden können. Lässt sich der Betrag mit den gezählten Münzen und Scheinen nicht genau bilden, muss Geld gewechselt oder das Wechselgeld angepasst werden.
+
+Unter **Rückgeld berechnen** Preis und erhaltenes Bargeld eingeben. Die App sucht die kleinste passende Stückelung aus dem gezählten Bestand. Die Zählung und der Ausdruck bleiben unverändert.
 
 ### What gets counted
 
@@ -127,6 +135,6 @@ python smoke_browser.py
 
 ## Browser build and fonts
 
-The inspection console uses locally hosted Latin subsets of IBM Plex Sans Condensed and IBM Plex Mono, distributed by Fontsource under the [SIL Open Font License](docs/static/fonts/OFL.txt).
+The interface uses locally hosted [Source Serif 4](docs/static/fonts/source-serif-OFL.txt), [IBM Plex Sans](docs/static/fonts/plex-sans-OFL.txt) and [IBM Plex Mono](docs/static/fonts/OFL.txt) from Fontsource. The coin mark and the line engraving on the counting sheet are SVGs. No third-party font or analytics requests are made.
 
 After changing the template, scripts, styles or demo tray, run `python build_pages.py`. It refreshes the page and module version parameters together. Serve `docs` over HTTP with `python -m http.server 8000 --bind 127.0.0.1 --directory docs`.

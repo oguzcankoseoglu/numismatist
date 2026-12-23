@@ -212,7 +212,8 @@ class AppTests(unittest.TestCase):
         root = Path(__file__).parent / "docs"
         page = (root / "index.html").read_text(encoding="utf-8")
         versions = re.findall(r"\?v=([a-f0-9]{12})", page)
-        self.assertEqual(len(versions), 3)
+        refs = re.findall(r'"\./static/([a-z]+\.(?:js|css|svg))\?v=[a-f0-9]{12}', page)
+        self.assertCountEqual(refs, ["iris.svg", "bench.css", "cash.css", "bench.js", "iris.svg"])
         self.assertEqual(len(set(versions)), 1)
         for module in (root / "static").glob("*.*js"):
             code = module.read_text(encoding="utf-8")

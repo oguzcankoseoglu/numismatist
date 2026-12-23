@@ -1,9 +1,9 @@
-import { checkHeader, checkSize, measurements, findCircles } from './detector.mjs?v=14c7f9ee2bc8';
+import { checkHeader, checkSize, measurements, findCircles } from './detector.mjs?v=4ea01ead83b6';
 
 function detect({ data: pixels, width, height }) {
   if (typeof Worker === 'undefined') return findCircles(pixels, width, height);
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./scan-worker.mjs?v=14c7f9ee2bc8', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('./scan-worker.mjs?v=4ea01ead83b6', import.meta.url), { type: 'module' });
     const finish = () => {
       clearTimeout(timer);
       worker.terminate();

@@ -28,14 +28,14 @@ def build():
             data = imports.sub(r"\1", item.read_text(encoding="utf-8"))
             stamp.update(data.encode())
             modules[item] = data
-        elif item.suffix == ".css":
+        elif item.suffix in {".css", ".svg"}:
             stamp.update(item.read_bytes())
     version = stamp.hexdigest()[:12]
     for path, data in modules.items():
         built = imports.sub(lambda m: m[1] + "?v=" + version, data)
         if built != path.read_text(encoding="utf-8"):
             path.write_text(built, encoding="utf-8")
-    for name in ("bench.js", "bench.css", "cash.css"):
+    for name in ("bench.js", "bench.css", "cash.css", "iris.svg"):
         page = page.replace(f'./static/{name}"', f'./static/{name}?v={version}"')
     clean = "\n".join(line.rstrip() for line in page.splitlines()).rstrip()
     (OUT / "index.html").write_text(clean + "\n", encoding="utf-8")

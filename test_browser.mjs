@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findCircles, measurements, checkHeader, checkSize } from './docs/static/detector.mjs';
-import { addTray, reconcile, quantity, parseEuro, toCSV } from './docs/static/money.mjs';
+import {
+  addTray,
+  reconcile,
+  changeQuote,
+  quantity,
+  parseEuro,
+  toCSV,
+} from './docs/static/money.mjs';
 
 test('German or English decimal separator and exact integer cent accounting', () => {
   assert.equal(parseEuro('3,5'), 350);
@@ -164,4 +171,66 @@ test('the split uses only counted pieces and agrees with exhaustive small drawer
     }
   }
   assert.ok(checked > 2000);
+});
+
+test('payment preview uses the drawer, recognizes short payments and preserves the count', () => {
+  const values = Object.freeze({ 500: 1, 200: 3, 100: 0, 1: 0 });
+  assert.equal(changeQuote(values, '', '10'), null);
+  assert.throws(() => changeQuote(values, '1.323', '10'));
+  assert.deepEqual(changeQuote(values, '11', '10'), { status: 'short', cents: 100 });
+  assert.deepEqual(changeQuote(values, '10,0', '10'), { status: 'exact', cents: 0, pieces: [] });
+  assert.deepEqual(changeQuote(values, '4', '10'), {
+    status: 'exact',
+    cents: 600,
+    pieces: [{ unit: 200, count: 3 }],
+  });
+  assert.deepEqual(changeQuote(values, '3', '10'), {
+    status: 'exact',
+    cents: 700,
+    pieces: [
+      { unit: 500, count: 1 },
+      { unit: 200, count: 1 },
+    ],
+  });
+  assert.equal(changeQuote(values, '3.01', '10').status, 'change');
+  assert.equal(changeQuote(values, '1', '20').status, 'change');
+  assert.equal(changeQuote({ 1: 99999 }, '0', '500.01').status, 'manual');
+  assert.equal(reconcile(values, '', '').total, 1100);
+});
+
+test('cash quote agrees with exhaustive minimum-piece search for small drawers', () => {
+  const inventory = [1, 2, 5, 10, 20];
+  for (let drawer = 0; drawer < 243; drawer++) {
+    let n = drawer;
+    const counts = {};
+    const totals = new Map([[0, 0]]);
+    for (const unit of inventory) {
+      counts[unit] = n % 3;
+      n = Math.floor(n / 3);
+      for (const [amount, quantity] of [...totals]) {
+        for (let i = 1; i <= counts[unit]; i++) {
+          const cents = amount + i * unit;
+          totals.set(cents, Math.min(totals.get(cents) ?? Infinity, quantity + i));
+        }
+      }
+    }
+    for (let i = 1; i < 80; i++) {
+      const offer = changeQuote(counts, '0', (i / 100).toFixed(2));
+      assert.equal(offer.cents, i);
+      if (!totals.has(i)) {
+        assert.equal(offer.status, 'change');
+        continue;
+      }
+      assert.equal(offer.status, 'exact');
+      assert.equal(
+        offer.pieces.reduce((v, r) => v + r.count, 0),
+        totals.get(i),
+      );
+      assert.equal(
+        offer.pieces.reduce((v, r) => v + r.unit * r.count, 0),
+        i,
+      );
+      assert.ok(offer.pieces.every((row) => row.count <= counts[row.unit]));
+    }
+  }
 });

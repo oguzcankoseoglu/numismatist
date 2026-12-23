@@ -1,7 +1,7 @@
-import { tr, translate, money as value, german } from './language.mjs?v=14c7f9ee2bc8';
-import { setTray, dirtyCount, pendingTray } from './cash.mjs?v=14c7f9ee2bc8';
-import { scanPhoto } from './camera.mjs?v=14c7f9ee2bc8';
-import { enableCamera } from './viewfinder.mjs?v=14c7f9ee2bc8';
+import { tr, translate, money as value, german } from './language.mjs?v=4ea01ead83b6';
+import { setTray, dirtyCount, pendingTray } from './cash.mjs?v=4ea01ead83b6';
+import { scanPhoto } from './camera.mjs?v=4ea01ead83b6';
+import { enableCamera } from './viewfinder.mjs?v=4ea01ead83b6';
 const inBrowser = document.documentElement.dataset.mode === 'browser';
 const byId = (id) => document.getElementById(id);
 const form = byId('scan');
@@ -263,7 +263,9 @@ function showScan(data, source) {
     event.preventDefault();
     advance(event.key === 'ArrowDown' ? 1 : -1, true);
   };
+  byId('rescan').hidden = true;
   reference.onchange = () => {
+    byId('rescan').hidden = true;
     if (active === null || !reference.value || source !== form.elements.image.files[0]) return;
     const ppm = (2 * coins[active].radius) / Number(reference.value);
     form.elements.pixels_per_mm.value = ppm.toFixed(4);
@@ -271,7 +273,8 @@ function showScan(data, source) {
       tr('Scale set from coin #', 'Maßstab aus Münze Nr. ') +
       (active + 1) +
       tr('. Scan the same photo again for updated estimates.', '. Gleiches Foto erneut prüfen.');
-    form.querySelector('button[type=submit]').focus();
+    byId('rescan').hidden = false;
+    byId('rescan').focus();
   };
   coins.forEach((coin, i) => {
     const measurement = scale
@@ -280,6 +283,7 @@ function showScan(data, source) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'coin';
+    if (coin.cents) button.dataset.cents = String(coin.cents);
     button.setAttribute('aria-pressed', 'false');
     const serial = String(i + 1).padStart(2, '0');
     button.append(
@@ -325,6 +329,7 @@ function showScan(data, source) {
       if (active === null) byId('inspection').hidden = true;
       else inspectCoin(coin, i, reference);
       reference.value = '';
+      byId('rescan').hidden = true;
       byId('reference-label').textContent =
         tr('Set scale using coin ', 'Maßstab mit Münze ') + serial;
     };
@@ -393,7 +398,8 @@ async function trayId(file) {
 
 async function scan(demo) {
   const status = byId('status');
-  const actions = form.querySelectorAll('button');
+  if (form.getAttribute('aria-busy') === 'true') return;
+  const actions = [...form.querySelectorAll('button'), byId('rescan'), byId('reference')];
   form.setAttribute('aria-busy', 'true');
   actions.forEach((button) => (button.disabled = true));
   status.textContent = translate('Measuring coins…');
@@ -443,12 +449,14 @@ form.onsubmit = (event) => {
   scan(false);
 };
 byId('demo').onclick = () => scan(true);
+byId('rescan').onclick = () => form.requestSubmit();
 enableCamera(form.elements.image, byId('status'));
 form.elements.image.onchange = () => {
   const current = form.elements.image.files[0];
   if (current) pendingTray();
   byId('source-name').textContent = current?.name || translate('or drop a JPEG or PNG');
   byId('calibrate').hidden = true;
+  byId('rescan').hidden = true;
   byId('status').textContent = current
     ? translate('Photo ready. Select Scan photo to inspect it.')
     : '';

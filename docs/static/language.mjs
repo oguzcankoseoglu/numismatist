@@ -9,6 +9,15 @@ const euro = new Intl.NumberFormat(german ? 'de-DE' : 'en-IE', {
 });
 export const money = (cents) => (cents == null ? '—' : euro.format(cents / 100));
 const phrases = new Map([
+  ['Make change', 'Rückgeld berechnen'],
+  ['Price (€)', 'Preis (€)'],
+  ['Cash received (€)', 'Erhalten (€)'],
+  ['Clear amounts', 'Beträge löschen'],
+  ['Apply scale and scan', 'Mit Maßstab prüfen'],
+  [
+    'Uses only counted coins and notes. This calculation leaves the count unchanged.',
+    'Nur gezählte Münzen und Scheine werden berücksichtigt. Die Zählung bleibt unverändert.',
+  ],
   ['Take photo', 'Foto aufnehmen'],
   ['Camera', 'Kamera'],
   ['Photograph a tray', 'Münzen fotografieren'],

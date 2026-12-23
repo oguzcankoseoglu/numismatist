@@ -1,4 +1,4 @@
-import { findCircles } from './detector.mjs?v=14c7f9ee2bc8';
+import { findCircles } from './detector.mjs?v=4ea01ead83b6';
 self.onmessage = ({ data: { pixels, width, height } }) => {
   try {
     self.postMessage({ circles: findCircles(pixels, width, height) });

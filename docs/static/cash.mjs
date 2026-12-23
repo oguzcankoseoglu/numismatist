@@ -1,5 +1,15 @@
-import { coins, notes, units, quantity, parseEuro, addTray, reconcile, toCSV } from './money.mjs?v=14c7f9ee2bc8';
-import { tr, money } from './language.mjs?v=14c7f9ee2bc8';
+import {
+  coins,
+  notes,
+  units,
+  quantity,
+  parseEuro,
+  addTray,
+  reconcile,
+  changeQuote,
+  toCSV,
+} from './money.mjs?v=4ea01ead83b6';
+import { tr, money } from './language.mjs?v=4ea01ead83b6';
 
 const $ = (id) => document.getElementById(id);
 const dialog = $('cash');
@@ -15,7 +25,12 @@ let totals = null;
 const raw = () => Object.fromEntries(units.map((unit) => [unit, counts.get(unit).value]));
 const hasCash = () =>
   trays > 0 || [...counts.values()].some((el) => el.value !== '' && el.value !== '0');
-export const dirtyCount = () => hasCash() || !!$('expected').value || !!$('reserve').value;
+export const dirtyCount = () =>
+  hasCash() ||
+  !!$('sale-price').value ||
+  !!$('sale-paid').value ||
+  !!$('expected').value ||
+  !!$('reserve').value;
 
 function addRow(unit, parent) {
   const row = document.createElement('label');
@@ -89,6 +104,69 @@ function showSplit(split) {
     if (row.childElementCount > 1) list.append(row);
   }
 }
+// This is an independent calculation. It never writes to the counted quantities.
+function quote(summary) {
+  const price = $('sale-price'),
+    paid = $('sale-paid');
+  const message = $('change-message'),
+    amount = $('change-total');
+  amount.textContent = '—';
+  message.textContent = '';
+  message.className = '';
+  let invalid = !summary;
+  for (const field of [price, paid]) {
+    try {
+      parseEuro(field.value);
+      setInvalid(field, false);
+    } catch {
+      setInvalid(field, true);
+      invalid = true;
+    }
+  }
+  if (invalid) {
+    message.className = 'variance';
+    message.textContent = tr(
+      'Check the amounts and counted quantities.',
+      'Beträge und Stückzahlen prüfen.',
+    );
+    return;
+  }
+  const result = changeQuote(raw(), price.value, paid.value);
+  if (!result) return;
+  if (result.status === 'short') {
+    message.className = 'variance';
+    message.textContent = tr('Still due · ', 'Noch offen · ') + money(result.cents);
+    return;
+  }
+  amount.textContent = money(result.cents);
+  if (result.status === 'manual') {
+    message.textContent = tr(
+      'Large amount. Check the denominations by hand.',
+      'Hoher Betrag. Stückelung von Hand prüfen.',
+    );
+  } else if (result.status === 'change') {
+    message.className = 'variance';
+    message.textContent = tr(
+      'Exact change is unavailable from this count.',
+      'Passendes Rückgeld mit diesem Bestand nicht möglich.',
+    );
+  } else if (result.cents === 0) {
+    message.textContent = tr('Exact payment.', 'Passend bezahlt.');
+  } else {
+    message.textContent = result.pieces
+      .map(({ unit, count }) => count + ' × ' + money(unit))
+      .join('  ·  ');
+  }
+}
+for (const id of ['sale-price', 'sale-paid'])
+  $(id).oninput = () =>
+    quote([...counts.values()].every((el) => el.getAttribute('aria-invalid') !== 'true'));
+$('clear-change').onclick = () => {
+  $('sale-price').value = $('sale-paid').value = '';
+  quote(true);
+  $('sale-price').focus();
+};
+
 function update(event) {
   if (event?.target) $('cash-message').textContent = '';
   totals = null;
@@ -108,6 +186,7 @@ function update(event) {
     keep = $('reserve');
   const manual = hasCash();
   const summary = invalid ? null : reconcile(raw(), '', '');
+  quote(summary);
   $('coin-sum').textContent = money(summary?.coins);
   $('note-sum').textContent = money(summary?.notes);
   $('total').textContent = money(summary?.total);
@@ -211,6 +290,10 @@ function renderTray() {
   const review = $('tray-review');
   review.hidden = !scan?.coins.length || included;
   $('review-list').replaceChildren();
+  $('review-action').hidden = review.hidden;
+  $('review-action-label').textContent = demo
+    ? tr('Review demo', 'Beispiel prüfen')
+    : tr('Review coins', 'Münzen prüfen');
   if (review.hidden) return;
   $('review-title').textContent = demo
     ? tr('Review demo coins', 'Beispielmünzen prüfen')
@@ -267,6 +350,10 @@ $('start-cash').onclick = () => {
   dialog.showModal();
   dialog.scrollTop = 0;
 };
+$('review-action').onclick = () => {
+  $('tray-review').open = true;
+  $('start-cash').click();
+};
 $('leave-cash').onclick = () => dialog.close();
 $('add-tray').onclick = () => {
   if (!scan || included || $('add-tray').disabled) return;
@@ -307,6 +394,8 @@ $('restart').onclick = () => {
   demoCount = included = false;
   accepted.clear();
   setCounts({});
+  $('change-desk').open = false;
+  $('sale-price').value = $('sale-paid').value = '';
   $('expected').value = $('reserve').value = $('cash-message').textContent = '';
   renderTray();
   update();

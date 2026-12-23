@@ -1,20 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <defs>
-    <clipPath id="stop"><circle cx="24" cy="24" r="22"/></clipPath>
-    <path id="blade" d="M24 13H49"/>
-  </defs>
-  <g clip-path="url(#stop)" fill="#ffc267">
-    <circle cx="24" cy="24" r="22"/>
-    <g fill="none" stroke="#151a1b" stroke-width="1.8">
-      <use href="#blade"/>
-      <use href="#blade" transform="rotate(60 24 24)"/>
-      <use href="#blade" transform="rotate(120 24 24)"/>
-      <use href="#blade" transform="rotate(180 24 24)"/>
-      <use href="#blade" transform="rotate(240 24 24)"/>
-      <use href="#blade" transform="rotate(300 24 24)"/>
-      <circle cx="24" cy="24" r="11"/>
-    </g>
-    <circle cx="24" cy="24" r="7" fill="#151a1b"/>
-    <path d="M24 19v10" stroke="#ffc267" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="48" stroke="#034d3f" fill="#f3f0de" stroke-width="2.4"/>
+  <g stroke="#034d3f" stroke-width="1.25" fill="none">
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(0 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(9 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(18 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(27 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(36 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(45 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(54 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(63 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(72 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(81 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(90 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(99 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(108 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(117 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(126 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(135 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(144 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(153 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(162 50 50)"/>
+    <ellipse cx="50" cy="50" rx="44" ry="25" transform="rotate(171 50 50)"/>
+  </g>
+  <circle cx="50" cy="50" r="29" fill="#034d3f"/>
+  <g stroke="#fffae9" stroke-width="5.2" fill="none">
+    <path d="M66 38a17 20 0 1 0 0 24M30 46h29M30 54h26"/>
   </g>
 </svg>

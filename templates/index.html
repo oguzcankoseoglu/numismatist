@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   {% if browser %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; worker-src 'self'">{% endif %}
-  <title>Numismatist · Coin inspection</title>
+  <meta name="theme-color" content="#f1f0e9">
+  <meta name="description" content="Count euro coins with your camera, check the denominations and balance a till in English or German.">
+  <title>Numismatist · Euro coin counter and cash count</title>
   <link rel="icon" href="./static/iris.svg">
   <link rel="stylesheet" href="./static/bench.css">
   <link rel="stylesheet" href="./static/cash.css">
@@ -14,7 +16,7 @@
 <body>
   <header>
     <div class="brand">
-      <img src="./static/iris.svg" alt="" width="42" height="42">
+      <img src="./static/iris.svg" alt="" width="51" height="51">
       <h1>Numismatist</h1>
       <span class="descriptor">Coin inspection</span>
     </div>
@@ -22,6 +24,10 @@
     <button id="instructions" aria-haspopup="dialog">
       <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M7.5 7.5a2.5 2.5 0 1 1 4.1 1.9C10 10.4 10 11 10 12m0 1.5v1"/></svg>
       Guide
+    </button>
+    <button class="key primary" id="start-cash" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2" width="18" height="20" rx="1"/><path d="M7 6h10M7 10h1m4 0h1m4 0h.5M7 14h1m4 0h1m4 0h.5M7 18h1m4 0h5"/></svg>
+      Count cash
     </button>
   </header>
 
@@ -117,51 +123,62 @@
             {% endfor %}
           </select>
         </label>
+        <button type="button" class="key primary" id="rescan" hidden>Apply scale and scan</button>
+        <div class="close-bar">
+          <div><h2 id="cash-label">Cash count</h2><p id="cash-caption">Check a tray, count banknotes and compare with the till.</p></div>
+          <button type="button" class="key" id="review-action" aria-haspopup="dialog" hidden><span id="review-action-label">Review coins</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10h17m-6-6 6 6-6 6"/></svg></button>
+        </div>
       </section>
     </div>
-<section class="close-bar" aria-labelledby="cash-label">
-    <div><h2 id="cash-label">Cash count</h2><p id="cash-caption">Check a tray, count banknotes and compare with the till.</p></div>
-    <button class="key" id="start-cash" aria-haspopup="dialog">Count cash <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10h17m-6-6 6 6-6 6"/></svg></button>
-</section>
-<dialog id="cash" aria-labelledby="cash-title">
-    <div class="cash-head">
-      <div><h2 id="cash-title">Cash count</h2><span id="cash-source"></span></div>
-      <button id="leave-cash" class="key" autofocus>Back to tray</button>
-    </div>
-    <p class="cash-info" id="cash-help">Enter quantities by hand or review the photo first. Only confirmed trays are added. This count lasts until the tab is closed or reloaded.</p>
-    <details id="tray-review">
-      <summary><span id="review-title">Review coins</span><span id="review-subtotal"></span><svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg></summary>
-      <p class="cash-info" id="review-guide">Check every value. Correct a coin or exclude it. Add missed coins to the quantities below.</p>
-      <div id="review-list"></div>
-      <div class="review-foot"><span id="review-progress" role="status"></span><button class="key primary" id="add-tray">Add reviewed tray</button></div>
-    </details>
-    <p id="cash-message" role="status"></p>
-    <div class="ledger">
-      <section><h3><span>Coins</span> <output id="coin-sum">—</output></h3><div id="coin-lines"></div></section>
-      <section><h3><span>Banknotes</span> <output id="note-sum">—</output></h3><div id="note-lines"></div></section>
-      <section class="balance">
-        <h3>Counted cash</h3>
-        <output id="total" aria-live="polite">—</output>
-        <label for="expected">Expected in till (€)</label>
-        <input id="expected" inputmode="decimal" type="text" maxlength="12" placeholder="Optional" autocomplete="off">
-        <p id="difference" role="status"></p>
-        <label for="reserve">Keep for next shift (€)</label>
-        <input id="reserve" inputmode="decimal" type="text" maxlength="12" placeholder="Optional" autocomplete="off">
-        <p id="removable" role="status"></p>
-        <p id="cash-error" role="alert"></p>
-      </section>
-    </div>
-    <div id="handover" hidden>
-      <p id="split-message" role="status"></p>
-      <div id="split-list"></div>
-    </div>
-    <div class="cash-tools">
-      <button id="restart">Clear count</button>
-      <button id="slip" class="key" type="button">Print</button>
-      <button id="save-count" class="key primary" type="button">Export count CSV</button>
-    </div>
-    <p id="cash-warning">Counting aid only. Check the physical cash before a handover. No payments, bank deposits or authenticity checks are performed.</p>
-</dialog>
+    <dialog id="cash" aria-labelledby="cash-title">
+      <div class="cash-head">
+        <div><h2 id="cash-title">Cash count</h2><span id="cash-source"></span></div>
+        <button id="leave-cash" class="key" autofocus>Back to tray</button>
+      </div>
+      <p class="cash-info" id="cash-help">Enter quantities by hand or review the photo first. Only confirmed trays are added. This count lasts until the tab is closed or reloaded.</p>
+      <details id="tray-review">
+        <summary><span id="review-title">Review coins</span><span id="review-subtotal"></span><svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg></summary>
+        <p class="cash-info" id="review-guide">Check every value. Correct a coin or exclude it. Add missed coins to the quantities below.</p>
+        <div id="review-list"></div>
+        <div class="review-foot"><span id="review-progress" role="status"></span><button class="key primary" id="add-tray">Add reviewed tray</button></div>
+      </details>
+      <p id="cash-message" role="status"></p>
+      <div class="ledger">
+        <section><h3><span>Coins</span> <output id="coin-sum">—</output></h3><div id="coin-lines"></div></section>
+        <section><h3><span>Banknotes</span> <output id="note-sum">—</output></h3><div id="note-lines"></div></section>
+        <section class="balance">
+          <h3>Counted cash</h3>
+          <output id="total" aria-live="polite">—</output>
+          <label for="expected">Expected in till (€)</label>
+          <input id="expected" inputmode="decimal" type="text" maxlength="12" placeholder="Optional" autocomplete="off">
+          <p id="difference" role="status"></p>
+          <label for="reserve">Keep for next shift (€)</label>
+          <input id="reserve" inputmode="decimal" type="text" maxlength="12" placeholder="Optional" autocomplete="off">
+          <p id="removable" role="status"></p>
+          <p id="cash-error" role="alert"></p>
+        </section>
+      </div>
+      <div id="handover" hidden>
+        <p id="split-message" role="status"></p>
+        <div id="split-list"></div>
+      </div>
+      <details id="change-desk">
+        <summary><span>Make change</span><output id="change-total">—</output><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg></summary>
+        <p class="cash-info">Uses only counted coins and notes. This calculation leaves the count unchanged.</p>
+        <div class="change-line">
+          <label>Price (€)<input type="text" inputmode="decimal" id="sale-price" autocomplete="off" placeholder="0.00" maxlength="12"></label>
+          <label>Cash received (€)<input type="text" inputmode="decimal" id="sale-paid" autocomplete="off" placeholder="0.00" maxlength="12"></label>
+          <button id="clear-change" type="button">Clear amounts</button>
+        </div>
+        <p role="status" id="change-message"></p>
+      </details>
+      <div class="cash-tools">
+        <button id="restart">Clear count</button>
+        <button id="slip" class="key" type="button">Print</button>
+        <button id="save-count" class="key primary" type="button">Export count CSV</button>
+      </div>
+      <p id="cash-warning">Counting aid only. Check the physical cash before a handover. No payments, bank deposits or authenticity checks are performed.</p>
+    </dialog>
     {% if browser %}
     <p id="privacy">Processed on this device. Your photo stays in this tab. The estimate uses diameter alone. Count by hand before handling cash.</p>
     {% else %}
