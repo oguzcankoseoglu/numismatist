@@ -1,50 +1,117 @@
-from flask import Flask,jsonify
-from flask import send_file
-import requests
-import os
-import code1
-import json
-from datetime import datetime
-import time
-import simplejson
-import RPi.GPIO as GPIO
+"""Local web UI. No external controller, Pi libraries or camera needed."""
 
-GPIO.setmode(GPIO.BCM)  # set board mode to Broadcom
+import base64
+from contextlib import closing
+from pathlib import Path
+import sqlite3
 
-GPIO.setup(2, GPIO.OUT) 
-GPIO.setup(3, GPIO.OUT)
+import cv2
+from flask import Flask, jsonify, render_template, request
 
-app = Flask(__name__, static_url_path='')
+from coins import (
+    DEMO_SCALE, EURO_DIAMETERS, PREVIEW_EDGE, InvalidInput,
+    decode, demo_image, measure, parse_scale,
+)
 
-@app.route("/measure", methods=['GET', 'POST'])
-def hello():
-    body = checkstatus()
-    r = requests.post("http://172.20.10.10/account/measurefrombody", data=body)
-    return body
+app = Flask(__name__)
+app.config.update(
+    MAX_CONTENT_LENGTH=8 * 1024 * 1024,
+    DATABASE=Path(app.instance_path) / "measurements.sqlite3",
+)
 
-def checkstatus():
-    r = requests.get("http://172.20.10.10/home/sliderstatus")
-    json_response = json.loads(r.text)
-    status = json_response['status']
-    if status == True:
-        GPIO.output(2, 0)
-        time.sleep(20)
-        GPIO.output(2, 0)
-        measuring = measure()    
-        return measuring
-    else:
-        checkstatus()
 
-def measure():
-    result = code1.start()
-    r = requests.get('http://172.20.10.10:80/home/sliderstatus')
-    json_response = json.loads(r.text)
-    customer = json_response['customer']
-    cust = str(customer)
-    now = datetime.fromtimestamp(time.time()).strftime("%d-%m-%Y_%H.%M.%S")
-    measurement_json = json.dumps({"coin_number": result[0], "timestamp": now, "coin_values": "32.74", "coin_radii": [(result[1])], "image": result[2], "user_id": cust})
-    GPIO.output(3, 0)
-    r = requests.get('http://172.20.10.10:80/home/sliderstatusreset')
-    return measurement_json
+def _database():
+    path = Path(app.config["DATABASE"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    db.row_factory = sqlite3.Row
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS measurements (
+            id INTEGER PRIMARY KEY,
+            timestamp TEXT NOT NULL,
+            coin_number INTEGER NOT NULL,
+            estimated_cents INTEGER,
+            unknown_count INTEGER NOT NULL
+        )
+    """)
+    return db
 
-app.run(host='0.0.0.0', port='5000')
+
+def _result(image, scale, *, save):
+    data, jpeg = measure(image, scale)
+    # Keep the annotated JPEG for download. Draw switchable guides over a
+    # clean, bounded preview in the browser, stripping the original metadata.
+    factor = min(1.0, PREVIEW_EDGE / max(image.shape[:2]))
+    if factor < 1:
+        image = cv2.resize(image, None, fx=factor, fy=factor, interpolation=cv2.INTER_AREA)
+    ok, raw = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 94])
+    if not ok:
+        raise RuntimeError("Could not encode the source preview")
+    data["preview"] = "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
+    if save:
+        with closing(_database()) as db, db:
+            db.execute("""
+                INSERT INTO measurements (timestamp, coin_number, estimated_cents, unknown_count)
+                VALUES (:timestamp, :coin_number, :estimated_cents, :unknown_count)
+            """, data)
+            db.execute("""
+                DELETE FROM measurements WHERE id NOT IN
+                    (SELECT id FROM measurements ORDER BY id DESC LIMIT 20)
+            """)
+    data["image"] = "data:image/jpeg;base64," + base64.b64encode(jpeg).decode("ascii")
+    return jsonify(data)
+
+
+@app.errorhandler(InvalidInput)
+def invalid(error):
+    return jsonify(error=str(error)), 400
+
+
+@app.errorhandler(413)
+def too_large(error):
+    return jsonify(error="Please use a smaller photo. Requests are limited to 8 MiB."), 413
+
+
+@app.errorhandler(sqlite3.Error)
+def database_error(error):
+    app.logger.exception("Database error")
+    return jsonify(error="Could not access local history. Check the instance folder."), 500
+
+
+@app.after_request
+def no_cache(response):
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/")
+def index():
+    return render_template("index.html", diameters=EURO_DIAMETERS)
+
+
+@app.get("/demo")
+def demo():
+    return _result(demo_image(), DEMO_SCALE, save=False)
+
+
+@app.post("/measure")
+def measure_photo():
+    photo = request.files.get("image")
+    if photo is None:
+        raise InvalidInput("Choose a JPEG or PNG photo.")
+    scale = parse_scale(request.form.get("pixels_per_mm"))
+    return _result(decode(photo.read()), scale, save=True)
+
+
+@app.get("/history")
+def history():
+    with closing(_database()) as db:
+        rows = db.execute("""
+            SELECT timestamp, coin_number, estimated_cents, unknown_count
+            FROM measurements ORDER BY id DESC LIMIT 20
+        """).fetchall()
+    return jsonify(measurements=[dict(row) for row in rows])
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000)

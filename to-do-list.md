@@ -1,32 +1,18 @@
-- [ ] **1.1**Electronic and Mechanical Part (Mechatronics Engineers)
-  - [ ] Working product
-    - [ ] Test and Improvements
-      - [ ] Pre-planing for making a proper working thing.
-  
-  - [ ] Providing equipments for the whole device
-  
-  - [ ] _Provide your further assignments and to-do's here..._
-    
+# Project status
 
+The [original capstone checklist](https://github.com/oguzcankoseoglu/numismatist/blob/8c70db76bcfbbb1b8790860aa7e06929586349a6/to-do-list.md) records the team’s electronics, image processing and database plans.
 
-- [ ] **1.2**Vision and Image Processing Part (EE Engineers)
-  - [ ] Providing equipments for the whole device
-    - [ X ] Raspberry pi almalı mıyız? (Alıyoruz.)
-    
-  - [ ] Working money detection algorithm
-    - [ ] Find pre-coded algorithm examples and test them
-    - [ ] Summarize them and write your own algorithm.
-    - [ ] Test it and improve it.
- 
+## Working locally
 
+- [x] Run a repeatable software demo without GPIO or a controller.
+- [x] Inspect numbered detections, measure radii and export annotated photographs.
+- [x] Calibrate using a known coin and report unmatched detections separately.
+- [x] Store recent measurement summaries in SQLite with bounded retention.
+- [x] Exercise camera capture with a simulated process and timeout.
 
-- [ ] **1.3**Database and transactions (Software Engineers)
-  - [ ] Providing equipments for the whole device(Maybe sharing left over money for electrical components)
-  - [ ] _Provide your further assignments and to-do's here..._
-  
-  
-- [ ] **1.4** Topics that includes everybody
-  - [ ] Providing equipments for the whole device
-    - [ ] Plexiglass for inside drawer
-    - [ ] Mechanism that clears inside the drawer to another place( It may be a shifting bottom plane inside the drawer that slides money into the tray next to drawer mechanism ) -> This topic can be discussed.    
-  
+## Field work
+
+- [ ] Verify capture on the physical Pi and document the lens, light and mounting height.
+- [ ] Collect labelled photos under varied lighting and compare counts, diameters and denomination errors against measurements by hand.
+- [ ] Confirm drawer geometry, tray material and the original switch and actuator wiring. Test end stops, jams and emergency shutoff before automating motion.
+- [ ] Specify any external controller and transaction protocol, including acknowledgement, failed scans and duplicate submissions, before reconnecting hardware.

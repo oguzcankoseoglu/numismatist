@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numismatist · Coin inspection</title>
+  <link rel="icon" href="/static/iris.svg">
+  <link rel="stylesheet" href="/static/bench.css">
+  <script defer src="/static/bench.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/static/iris.svg" alt="" width="42" height="42">
+      <h1>Numismatist</h1>
+      <span class="descriptor">Coin inspection</span>
+    </div>
+    <button id="instructions" aria-haspopup="dialog">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M7.5 7.5a2.5 2.5 0 1 1 4.1 1.9C10 10.4 10 11 10 12m0 1.5v1"/></svg>
+      Guide
+    </button>
+  </header>
+
+  <main>
+    <form id="scan" method="post" action="/measure" enctype="multipart/form-data">
+      <label class="upload key">
+        <svg viewBox="0 0 20 20"><path d="M10 13V2M5.5 7 10 2l4.5 5M3 11v6h14v-6"/></svg>
+        Open photo
+        <input type="file" name="image" required accept="image/jpeg,image/png">
+      </label>
+      <span id="source-name">JPEG or PNG</span>
+      <button class="key" type="button" id="demo">
+        <svg viewBox="0 0 20 20"><path d="M2 3h16v14H2zM2 14l5-5 4 4 3-3 4 4"/><circle cx="13" cy="7" r="1"/></svg>
+        Try demo
+      </button>
+      <label class="scale">
+        Scale
+        <span><input type="number" step="any" min="0.01" max="10000" name="pixels_per_mm" placeholder="Optional" aria-label="Pixels per millimetre"> px/mm</span>
+      </label>
+      <button class="key primary" type="submit">
+        <svg viewBox="0 0 20 20"><path d="M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5M1 10h18"/></svg>
+        Scan photo
+      </button>
+    </form>
+    <p id="status" role="status"></p>
+
+    <div id="result" hidden>
+      <section class="optics" aria-label="Optical inspection">
+        <div class="rail">
+          <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 0v6m0 8v6M0 10h6m8 0h6"/></svg>
+          <strong id="filename"></strong>
+          <button id="guides" aria-pressed="true" title="Toggle detection guides">
+            <svg viewBox="0 0 20 20"><path d="M1 10Q10-3 19 10Q10 23 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>
+            Guides
+          </button>
+          <a id="download" download="numismatist-scan.jpg" title="Download annotated photo">
+            <svg viewBox="0 0 20 20"><path d="M10 2v10M6 8l4 4 4-4M3 13v4h14v-4"/></svg>
+            Save JPEG
+          </a>
+        </div>
+        <div id="tray">
+          <svg id="scene" role="img" aria-label="Coin photograph with numbered measurements">
+            <g id="rulers"></g>
+            <image id="preview"/>
+            <g id="registration"></g>
+            <g id="markers"></g>
+          </svg>
+        </div>
+        <footer>
+          <span id="caption"></span>
+          <span id="position"></span>
+        </footer>
+      </section>
+
+      <section class="readout" aria-label="Measurements">
+        <div class="stats">
+          <div><span>Coins found</span><strong id="count"></strong></div>
+          <div><span>Matched value</span><strong id="amount"></strong></div>
+        </div>
+        <div class="legend"><span>Coin</span><span id="unit"></span><span>Estimate</span></div>
+        <div id="coins" role="group" aria-label="Detected coins"></div>
+        <p id="note"></p>
+        <label id="calibrate" hidden>
+          <span id="reference-label"></span>
+          <select id="reference">
+            <option value="">Choose denomination</option>
+            {% for cents, diameter in diameters.items() %}
+            <option value="{{ diameter }}">{{ "€%.2f"|format(cents / 100) }} · {{ diameter }} mm</option>
+            {% endfor %}
+          </select>
+        </label>
+      </section>
+    </div>
+    <details id="history">
+      <summary>
+        <svg viewBox="0 0 20 20"><path d="M2 9a8 8 0 1 1 1.5 6M2 4v5h5M10 5v5l3 2"/></svg>
+        Recent scans
+        <span id="history-count"></span>
+        <svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg>
+      </summary>
+      <p>Only the last 20 upload summaries are saved locally. The app does not save demo scans or photographs.</p>
+      <p id="history-note" role="status"></p>
+      <table id="records" hidden aria-label="Recent scans">
+        <thead><tr><th>Local time</th><th>Coins</th><th>Unmatched</th><th>Matched value</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </details>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <button id="close" class="key">Close</button>
+    <h2 id="guide-title">Scan a coin tray</h2>
+    <ol>
+      <li>Use soft light and photograph the coins from above on a plain, contrasting background. Keep them separated and clear of the edges.</li>
+      <li>Open a JPEG or PNG up to 16 megapixels and under 8 MiB. Select <b>Scan photo</b> to count round objects.</li>
+      <li>To estimate euro values, select a coin in the image or table, choose its known denomination and scan again. Alternatively, enter a known scale. A 100 px object measuring 25 mm gives 4 px/mm.</li>
+      <li>Switch <b>Guides</b> off to compare the original photo. <b>Save JPEG</b> keeps a copy with numbered outlines.</li>
+    </ol>
+    <p>Diameters within 0.30 mm of a standard euro coin yield a tentative match. Verify the total manually.</p>
+  </dialog>
+</body>
+</html>
