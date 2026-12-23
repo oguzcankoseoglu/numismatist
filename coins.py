@@ -12,6 +12,7 @@ from PIL import Image, ImageOps
 EURO_DIAMETERS = {1: 16.25, 2: 18.75, 5: 21.25, 10: 19.75,
                   20: 22.25, 50: 24.25, 100: 23.25, 200: 25.75}
 MAX_PIXELS = 16_000_000
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
 PREVIEW_EDGE = 1280
 DEMO_SCALE = 4.0
 
@@ -34,13 +35,21 @@ def parse_scale(value):
 
 def decode(data):
     """Check dimensions before expanding an image. Apply camera orientation."""
+    if len(data) > MAX_IMAGE_BYTES:
+        raise InvalidInput("Choose a JPEG or PNG smaller than 8 MiB.")
     try:
         with Image.open(BytesIO(data), formats=["JPEG", "PNG"]) as source:
             if source.width * source.height > MAX_PIXELS or min(source.size) < 32:
                 raise InvalidInput("Use a photo of at most 16 MP and at least 32 px per side.")
+            if min(source.size) * PREVIEW_EDGE < 32 * max(source.size):
+                raise InvalidInput("Use a less panoramic photo with space around each coin.")
+            if getattr(source, "is_animated", False):
+                raise InvalidInput("Choose a still JPEG or PNG photo.")
             image = ImageOps.exif_transpose(source).convert("RGB")
             return cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2BGR)
-    except (OSError, SyntaxError, Image.DecompressionBombError) as error:
+    except InvalidInput:
+        raise
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
         raise InvalidInput("Choose a readable JPEG or PNG photo.") from error
 
 

@@ -83,6 +83,19 @@ class DetectorTests(unittest.TestCase):
         photo.save(stream, format="JPEG", exif=exif)
         self.assertEqual(decode(stream.getvalue()).shape, (200, 100, 3))
 
+    def test_file_limits_are_applied_before_conversion(self):
+        with patch("coins.MAX_IMAGE_BYTES", 16):
+            with self.assertRaisesRegex(InvalidInput, "8 MiB"):
+                decode(encode(demo_image()))
+        with self.assertRaisesRegex(InvalidInput, "panoramic"):
+            decode(encode(np.zeros((40, 2000, 3), np.uint8)))
+        # A multi-frame PNG is ambiguous for a single till count.
+        frames = [Image.new("RGB", (50, 50), colour) for colour in ("blue", "red")]
+        stream = BytesIO()
+        frames[0].save(stream, "PNG", save_all=True, append_images=frames[1:])
+        with self.assertRaisesRegex(InvalidInput, "still"):
+            decode(stream.getvalue())
+
     @patch("cli.subprocess.run")
     def test_camera_is_optional_and_bounded(self, run):
         run.return_value.stdout = encode(demo_image(), ".jpg")
@@ -172,6 +185,14 @@ class AppTests(unittest.TestCase):
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
         self.assertIn("microphone=()", headers["Permissions-Policy"])
         self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_reject_ambiguous_measurements_without_history(self):
+        tray = encode(demo_image())
+        self.assertEqual(self.upload(tray, pixels_per_mm=["4", "5"]).status_code, 400)
+        self.assertEqual(self.upload(tray, extra="ignored").status_code, 400)
+        files = [(BytesIO(tray), name) for name in ("first.png", "next.png")]
+        self.assertEqual(self.client.post("/measure", data={"image": files}).status_code, 400)
+        self.assertFalse(self.db.exists())
 
     def test_shared_web_assets_and_static_privacy(self):
         for file in ("bench.css", "bench.js", "cash.mjs", "money.mjs", "camera.mjs", "viewfinder.mjs"):

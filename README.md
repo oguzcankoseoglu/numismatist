@@ -41,7 +41,7 @@ The original Raspberry Pi project also runs locally with Flask, OpenCV, SQLite a
 
 ## Run the local demo
 
-Use Python 3.10 or newer. From the repository root on Linux or macOS, run the following commands.
+Use Python 3.11 or newer for Pillow 13. From the repository root on Linux or macOS, run the following commands.
 
 ```sh
 python3 -m venv .venv
@@ -104,7 +104,7 @@ The [2019 prototype](https://github.com/oguzcankoseoglu/numismatist/tree/8c70db7
 curl -F image=@tray.jpg -F pixels_per_mm=8 http://127.0.0.1:5000/measure
 ```
 
-A scan returns `coin_number`, `coin_radii`, a `coins` array with centres, radii, diameters and estimates, plus an annotated JPEG data URL in `image`. Without calibration, `diameter_mm`, `cents` and `estimated_cents` are null. Monetary amounts use integer cents. The upload limit is 8 MiB per request and 16 megapixels per image.
+A scan returns `coin_number`, `coin_radii`, a `coins` array with centres, radii, diameters and estimates, plus an annotated JPEG data URL in `image`. Without calibration, `diameter_mm`, `cents` and `estimated_cents` are null. Monetary amounts use integer cents. Send one still JPEG or PNG and at most one scale. The upload limit is 8 MiB per request and 16 megapixels per image. The CLI also limits image files to 8 MiB.
 
 The local app keeps the latest 20 upload summaries in `instance/measurements.sqlite3`. Each records a UTC timestamp, count, unmatched count and estimated subtotal. Photos and filenames are excluded from the database. Keep this single-user Flask development server on localhost.
 

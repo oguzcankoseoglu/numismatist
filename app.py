@@ -9,13 +9,13 @@ import cv2
 from flask import Flask, jsonify, render_template, request
 
 from coins import (
-    DEMO_SCALE, EURO_DIAMETERS, PREVIEW_EDGE, InvalidInput,
+    DEMO_SCALE, EURO_DIAMETERS, MAX_IMAGE_BYTES, PREVIEW_EDGE, InvalidInput,
     decode, demo_image, measure, parse_scale,
 )
 
 app = Flask(__name__, static_folder="docs/static", static_url_path="/static")
 app.config.update(
-    MAX_CONTENT_LENGTH=8 * 1024 * 1024,
+    MAX_CONTENT_LENGTH=MAX_IMAGE_BYTES,
     MAX_FORM_PARTS=8,
     MAX_FORM_MEMORY_SIZE=128 * 1024,
     TRUSTED_HOSTS=["127.0.0.1", "localhost", "[::1]"],
@@ -118,9 +118,11 @@ def demo():
 
 @app.post("/measure")
 def measure_photo():
-    photo = request.files.get("image")
-    if photo is None:
-        raise InvalidInput("Choose a JPEG or PNG photo.")
+    if (set(request.files) != {"image"} or len(request.files.getlist("image")) != 1
+            or set(request.form) - {"pixels_per_mm"}
+            or len(request.form.getlist("pixels_per_mm")) > 1):
+        raise InvalidInput("Choose one photo and at most one scale.")
+    photo = request.files["image"]
     scale = parse_scale(request.form.get("pixels_per_mm"))
     return _result(decode(photo.read()), scale, save=True)
 

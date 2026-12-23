@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from coins import DEMO_SCALE, InvalidInput, decode, demo_image, measure
+from coins import DEMO_SCALE, MAX_IMAGE_BYTES, InvalidInput, decode, demo_image, measure
 
 
 def capture():
@@ -43,7 +43,8 @@ def main():
         elif args.camera:
             image = capture()
         else:
-            image = decode(args.image.read_bytes())
+            with args.image.open("rb") as photo:
+                image = decode(photo.read(MAX_IMAGE_BYTES + 1))
         result, preview = measure(image, DEMO_SCALE if args.demo else args.pixels_per_mm)
         if args.output:
             with args.output.open("xb") as file:
