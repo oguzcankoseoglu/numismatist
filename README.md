@@ -1,10 +1,15 @@
 # Numismatist
 
-[**Count cash in your browser**](https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6&lang=en) · [**Kassensturz auf Deutsch**](https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6&lang=de)
+Count euro coins from a photo, add banknotes and balance a till. The browser measures each coin on your device. You check the values before they enter the count.
 
-At the end of a market day, a café shift or a club event, spread the loose change on a tray. Numismatist measures the coins in a photo. Check the estimates, add the banknotes and compare the total with the till. Everything on the public page runs in your browser.
+[**Try the six-coin tray**](https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6&lang=en) · [Kassensturz auf Deutsch](https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6&lang=de) · [Photo privacy](#camera-and-privacy)
 
-[![Six coins on a numbered tray. The sample estimate is €3.85.](preview.webp)](https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6)
+<a href="https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6&amp;lang=en">
+<picture>
+  <source media="(max-width: 640px)" srcset="screenshots/tray-mobile.webp">
+  <img src="preview.webp" width="100%" alt="Numismatist measures six demo coins and estimates €3.85. The selected €1 coin is marked on the tray.">
+</picture>
+</a>
 
 ## Try a cash count
 
@@ -12,13 +17,15 @@ At the end of a market day, a café shift or a club event, spread the loose chan
 2. Enter two €50 notes and one €20 note. The total is €123.85. Enter `124,00` as the expected amount. The till is **€0.15 short**.
 3. Keep €20 for the next shift. The suggested handover leaves the €20 note in the till and sets aside €103.85. Use **Print** for the handover or **Export count CSV** for a spreadsheet. Clear the example before counting real cash.
 
-![German closing sheet with six sample coins, three banknotes and a €20 change float.](cash-count.webp)
+[![German closing sheet showing €123.85 counted, a €0.15 shortfall and a €20 float.](cash-count.webp)](https://oguzcankoseoglu.github.io/numismatist/?v=4ea01ead83b6&lang=de)
 
 ### Give change from the actual drawer
 
 Open **Count cash → Make change**. Enter the price and the cash received. For a €4 sale paid with €10, a drawer containing one €5 note and three €2 coins can return €6 using the three coins. Picking the largest note first would leave €1 missing.
 
-The preview finds the fewest pieces using only the counted stock. It tells you if the payment is short, the amount cannot be made exactly or the calculation needs a manual check. It leaves the count, printout and CSV unchanged. The cash received is not assumed to be available in the drawer.
+![For a €4 sale paid with €10, the till can return three €2 coins.](screenshots/change.webp)
+
+The calculator finds the fewest pieces using only the counted stock. It tells you if the payment is short, the amount cannot be made exactly or the calculation needs a manual check. It leaves the count, printout and CSV unchanged. The cash received is not assumed to be available in the drawer.
 
 ### Mit echtem Bargeld
 
